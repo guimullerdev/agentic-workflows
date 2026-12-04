@@ -33,7 +33,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
   - inventories dependencies (used or unused, React peer ranges, smallest compatible version) and scans the code for React 17 breaking changes;
   - researches and validates the upgrade with haiku/sonnet subagents in parallel, cross-checking peers with npm and yarn;
   - migrates step by step, re-runs everything, and writes a report plus a patch to `docs/`.
-  Its scripts live in `scripts/` (`detect-env.sh`, `run-checks.sh`, `deps-inventory.cjs`, `code-scan.cjs`, `peer-check.sh`) and its knowledge in `reference/` (breaking changes, library and tooling matrix, subagent prompts, report template).
+  Its scripts live in `scripts/` (`detect-env.sh`, `copy-local-files.sh`, `run-checks.sh`, `deps-inventory.cjs`, `code-scan.cjs`, `peer-check.sh`, `smoke-render.sh`) and its knowledge in `reference/` (breaking changes, library and tooling matrix, subagent prompts, report template).
 
 ## `templates/`
 - **`project/`**: skeleton that goes into a new project:

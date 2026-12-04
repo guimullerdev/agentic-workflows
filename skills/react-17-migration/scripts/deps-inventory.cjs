@@ -11,7 +11,9 @@
  *
  * Usage:
  *   node deps-inventory.cjs --project <dir> --out <dir> [--target 17.0.2] [--from 16.14.0]
- *                           [--no-registry] [--semver <path-to-semver-module>]
+ *                           [--root <dir>] [--no-registry] [--semver <path-to-semver-module>]
+ * --root: folder with the lockfile and the hoisted node_modules in a monorepo; default: walk up from
+ * --project to the first lockfile (stops at the git top level).
  * Writes <out>/deps-inventory.json and <out>/deps-inventory.md. Needs node_modules installed
  * (run after the baseline install). Plain CommonJS / ES2018 so it runs on old Node versions.
  */
@@ -24,6 +26,8 @@ const args = parseArgs(process.argv.slice(2));
 const ROOT = path.resolve(args.project || '.');
 const OUT = args.out ? path.resolve(args.out) : null;
 if (!OUT) fail('--out <dir> is required');
+const LOCK_ROOT = args.root ? path.resolve(args.root) : findLockRoot(ROOT);
+const NM_DIRS = LOCK_ROOT === ROOT ? [path.join(ROOT, 'node_modules')] : [path.join(ROOT, 'node_modules'), path.join(LOCK_ROOT, 'node_modules')];
 const semver = loadSemver();
 const pkg = readJson(path.join(ROOT, 'package.json'));
 if (!pkg) fail('no package.json in ' + ROOT);
@@ -53,7 +57,7 @@ const KNOWN = {
   'react-dates': 'Unmaintained; peer stops at ^16.1.1. Usually fine on 17 with a peer override; replace only if tests fail.',
   '@reach/router': 'Unmaintained; peer stops at 16.x. Works on 17 in practice; successor (react-router 6) is a large change. Prefer override + tests.',
   'react-apollo': 'Deprecated; peer stops at ^16.8. Successor @apollo/client 3 changes imports. Prefer override + tests first.',
-  'react-native-web': 'React 17 removed private exports older versions used; needs 0.14+.',
+  'react-native-web': 'Versions up to 0.12 import react-dom/unstable-native-dependencies, removed in React 17; needs 0.13+.',
   'node-sass': 'Deprecated and bound to the Node version. Irrelevant to React 17 unless Node changes; then move to sass.',
   'eslint-plugin-react': 'Matters only for the optional new JSX transform: plugin:react/jsx-runtime exists from 7.23.0.',
   '@babel/preset-react': 'Matters only for the optional new JSX transform: runtime "automatic" needs 7.9.0+.',
@@ -95,7 +99,7 @@ async function main() {
 
   // 3. Installed facts, usage classification and React peer check.
   const installedPkgs = {};
-  deps.forEach(function (d) { installedPkgs[d.name] = readJson(path.join(ROOT, 'node_modules', d.name, 'package.json')); });
+  deps.forEach(function (d) { installedPkgs[d.name] = readInstalled(d.name); });
   const peerOf = {};
   deps.forEach(function (d) {
     const p = installedPkgs[d.name];
@@ -197,7 +201,7 @@ async function main() {
   if (jsdoms.length) toolchain['jsdom (all copies)'] = jsdoms.join(', ');
 
   const result = {
-    generatedAt: new Date().toISOString(), project: ROOT, from: FROM, target: TARGET,
+    generatedAt: new Date().toISOString(), project: ROOT, lockRoot: LOCK_ROOT, from: FROM, target: TARGET,
     react: { declared: depRange('react'), installed: reactInstalled },
     toolchain: toolchain, deps: deps,
     summary: {
@@ -231,7 +235,7 @@ function scanUsage(files, deps) {
   deps.forEach(function (d) { configAliases(d.name).forEach(function (a) { (aliases[a] = aliases[a] || []).push(d.name); }); });
   const bins = {};
   deps.forEach(function (d) {
-    const p = readJson(path.join(ROOT, 'node_modules', d.name, 'package.json'));
+    const p = readInstalled(d.name);
     let b = p && p.bin;
     if (typeof b === 'string') b = { [d.name.replace(/^@[^/]+\//, '')]: b };
     Object.keys(b || {}).forEach(function (k) { (bins[k] = bins[k] || []).push(d.name); });
@@ -401,10 +405,24 @@ function typesBase(name) {
   return b.indexOf('__') > 0 ? '@' + b.replace('__', '/') : b;
 }
 function depRange(name) { for (const s of SECTIONS) if (pkg[s] && pkg[s][name]) return pkg[s][name]; return null; }
-function installedVersion(name) { const p = readJson(path.join(ROOT, 'node_modules', name, 'package.json')); return p ? p.version : null; }
+function readInstalled(name) {
+  for (const dir of NM_DIRS) { const p = readJson(path.join(dir, name, 'package.json')); if (p) return p; }
+  return null;
+}
+function installedVersion(name) { const p = readInstalled(name); return p ? p.version : null; }
+function findLockRoot(start) {
+  let top = '/';
+  try { top = cp.execFileSync('git', ['-C', start, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { /* not a repo */ }
+  let d = start;
+  for (;;) {
+    if (['package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'pnpm-lock.yaml'].some(function (f) { return fs.existsSync(path.join(d, f)); })) return d;
+    if (d === top || path.dirname(d) === d) return start;
+    d = path.dirname(d);
+  }
+}
 function findNested(name) {
   const found = new Set();
-  (function rec(d, depth) {
+  function rec(d, depth) {
     if (depth > 6) return;
     let entries;
     try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
@@ -414,7 +432,8 @@ function findNested(name) {
       if (e.name === name) { const p = readJson(path.join(abs, 'package.json')); if (p && p.name === name) found.add(p.version); return; }
       if (e.name === 'node_modules' || e.name[0] === '@' || d.endsWith('node_modules')) rec(abs, depth + 1);
     });
-  })(path.join(ROOT, 'node_modules'), 0);
+  }
+  NM_DIRS.forEach(function (dir) { rec(dir, 0); });
   return Array.from(found);
 }
 function cleanRange(r) {
@@ -440,7 +459,7 @@ async function mapLimit(items, limit, fn) {
   await Promise.all(workers);
 }
 function loadSemver() {
-  const tries = [args.semver, path.join(ROOT, 'node_modules', 'semver'), 'semver'];
+  const tries = [args.semver].concat(NM_DIRS.map(function (d) { return path.join(d, 'semver'); }), ['semver']);
   try { tries.push(path.join(cp.execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(), 'npm', 'node_modules', 'semver')); } catch (e) { /* ignore */ }
   for (const t of tries) {
     if (!t) continue;

@@ -38,7 +38,7 @@ direct dependency. `@types/react` and `@types/react-dom` → `^17` when TypeScri
 - **Enzyme + a fresh resolution.** `enzyme@3.11` asks for `cheerio@^1.0.0-rc.3`, which now resolves to
   cheerio 1.x. That version imports `node:` built-ins, and jest before 28 fails with
   `Cannot find module 'node:stream'`. Any lockfile regeneration can trigger this, including the migration's.
-  Pin `cheerio` to `1.0.0-rc.12` (npm `overrides`, yarn `resolutions`, `pnpm.overrides`); verified on jest 24.
+  Pin `cheerio` to `1.0.0-rc.12` (npm `overrides`, yarn `resolutions`, pnpm `overrides`); verified on jest 24.
 - **React Testing Library.** `@testing-library/react` 13+ requires React 18. Stay at or below **12.1.5**.
   `@testing-library/react-hooks` accepts 16.9–17 up to 8.0.1. `jest-dom` and `user-event` have no React peer.
 - **jsdom ≥ 16.3** for `onFocus`/`onBlur` in tests (see breaking change 3). jest 24 bundles jsdom 11, and
@@ -62,7 +62,7 @@ direct dependency. `@types/react` and `@types/react-dom` → `^17` when TypeScri
 | Storybook | 5.3+ declares peer `*`; 6.x fine | Usually no change. |
 | Next.js | 9.x declares `^16.6` | 10.0.0 is the first to accept 17 (10.2.3 is the last 10.x). |
 | Gatsby | 2.31.0 first to accept 17 | Same major. |
-| react-native-web | removed private exports | 0.14+ (its peer range `>=16.5.1` hides this). |
+| react-native-web | removed private exports | 0.13+: 0.12 and older import `react-dom/unstable-native-dependencies`, removed in 17 (verified in the tarballs). Its peer range `>=16.5.1` hides this. |
 
 ## Libraries (smallest version accepting 17 / last accepting both 16 and 17)
 | Package | Min for 17 | Last for 16+17 | Note |
@@ -156,8 +156,18 @@ evidence from tests, not from peer ranges. D3 checks their changelog and issues 
 - **npm 6 vs 7+.** Node 14 and older bundle npm 6, which only warns on peers and ignores `overrides`. On npm 7+
   the same manifest can fail with `ERESOLVE`. The report must say what happens on both. `peer-check.sh` uses the
   local, modern npm to show the npm 7+ view.
-- **yarn classic** prints `incorrect peer dependency` warnings and never fails on peers. **yarn berry**:
-  `yarn explain peer-requirements`. **pnpm**: `pnpm.peerDependencyRules`.
+- **npm `overrides`** (npm ≥ 8.3; `$react` points to the root's own `react` version, so `react` must be a
+  direct dependency). Verified: with `"overrides": { "<pkg>": { "react": "$react" } }` a plain `npm install`
+  resolves, but `--strict-peer-deps` still fails, because the peer range itself does not change. Say which of
+  the two the team's CI uses.
+- **yarn classic** prints `incorrect peer dependency` warnings and never fails on peers.
+- **yarn berry** (2–4) also only warns (`YN0060` in 4.x; list them with `yarn explain peer-requirements`); the
+  install exits 0. `packageExtensions` in `.yarnrc.yml` can **add** a missing peer or dependency but **cannot
+  widen an existing peer range** (verified on 4.5.3: the warning stays). Nothing to override; record the warning.
+- **pnpm**: pnpm 8 links a mismatched peer without failing; pnpm 10+ warns, `pnpm peers check` lists the issues,
+  and `strict-peer-dependencies=true` fails. To accept a range use `peerDependencyRules.allowedVersions`: in
+  `pnpm-workspace.yaml` on pnpm 10+ (pnpm 12 ignores the `pnpm` field of package.json, verified), in the
+  package.json `pnpm` field on older versions. `overrides` moved the same way.
 
 ### Commands
 | Action | npm | yarn classic | yarn berry | pnpm |
@@ -168,9 +178,9 @@ evidence from tests, not from peer ranges. D3 checks their changelog and issues 
 | Why installed | `npm explain <pkg>` / `npm ls <pkg> --all` | `yarn why <pkg>` | `yarn why <pkg>` | `pnpm why <pkg>` |
 | Peers per version | `npm view "<pkg>@>=<v>" version peerDependencies --json` | `yarn info <pkg>@<v> peerDependencies` | `yarn npm info <pkg>@<v> --fields peerDependencies` | `pnpm view …` |
 | Outdated | `npm outdated` | `yarn outdated` | `yarn upgrade-interactive` (interactive: avoid) | `pnpm outdated` |
-| Peer override (rung 3) | `"overrides": { "<pkg>": { "react": "$react", "react-dom": "$react-dom" } }` (npm ≥ 8.3) | not needed (warning only) | `.yarnrc.yml` `packageExtensions` widening the peer range | `"pnpm": { "peerDependencyRules": { "allowedVersions": { "react": "17" } } }` |
-| Force one React copy | `overrides` | `"resolutions": { "**/react": "17.0.2" }` | `resolutions` | `pnpm.overrides` |
-| Last resort | `.npmrc` `legacy-peer-deps=true` (project-level; affects every package) | — | — | `strict-peer-dependencies=false` |
+| Peer override (rung 3) | `"overrides": { "<pkg>": { "react": "$react", "react-dom": "$react-dom" } }` (npm ≥ 8.3; strict mode still fails) | not needed (warning only) | not needed (warning only; `packageExtensions` cannot widen an existing range) | `peerDependencyRules: { allowedVersions: { "<pkg>>react": "17" } }` in `pnpm-workspace.yaml` (pnpm 10+) or the package.json `pnpm` field (older) |
+| Force one React copy | `overrides` | `"resolutions": { "**/react": "17.0.2" }` | `resolutions` | `overrides` (pnpm-workspace.yaml on 10+, `pnpm.overrides` before) |
+| Last resort | `.npmrc` `legacy-peer-deps=true` (project-level; affects every package) | — | — | already the default (`strict-peer-dependencies=false`) |
 
 Never mix managers in the worktree: use the one the lockfile says. The other one runs only in
 `peer-check.sh` scratch folders.

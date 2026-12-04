@@ -50,6 +50,10 @@ const RULES = [
     msg: 'Focus/blur in tests: with jsdom < 16.3 (jest < 26) React 17 handlers do not fire. Check the jsdom version.' },
   { id: 'capture-handlers', sev: 'behavior', re: /\bon(?!Focus|Blur|Scroll)[A-Z][a-zA-Z]+Capture\s*=/,
     msg: 'Capture handlers now use the real browser capture phase.' },
+  { id: 'warning-text-match', sev: 'behavior', re: /Failed prop type|Invalid prop\b|['"`]Warning: /,
+    msg: 'React 17 logs warnings as format strings (console.error("Warning: Failed %s type: %s%s", …)). Code or test setup that matches the text of the first argument misses them: format all arguments (util.format) or also match "Failed %s type".' },
+  { id: 'console-error-assert', sev: 'info', re: /console\.error\s*=|spyOn\(\s*(?:global\.|window\.)?console\s*,\s*['"]error['"]/, testOnly: true,
+    msg: 'Tests that intercept console.error: React 17 changes warning formats and adds native component stacks; assertions on the text may need updating.' },
   { id: 'performance-now-mock', sev: 'behavior', re: /performance\.now\s*=|spyOn\(\s*(?:window\.|global\.)?performance\s*,\s*['"]now['"]/,
     msg: 'React 17 calls performance.now internally; mocks that return a fixed sequence break.' },
   // deprecated (work on 17 with warnings)

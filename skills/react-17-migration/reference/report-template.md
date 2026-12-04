@@ -18,8 +18,8 @@ File: `docs/react-17-migration-report-<YYYY-MM-DD>.md`
 - **Decision:** GO | GO WITH CONDITIONS | NO-GO — <one sentence why>
 - **Target:** react / react-dom **<TARGET>** (last 17.x: 17.0.1 fixed an IE11 crash, 17.0.2 removed the
   dependency behind the SharedArrayBuffer warning)
-- **Result in the worktree:** install <✅/❌> · lint <✅/❌> · tests <passed>/<total> · build <✅/❌> ·
-  docker <✅/❌/n.a.> · render smoke <✅/❌/n.a.>
+- **Result in the worktree:** install <✅/❌> · lint <✅/❌> · typecheck <✅/❌/n.a.> · tests <passed>/<total> ·
+  build <✅/❌> · storybook <✅/❌/n.a.> · docker <✅/❌/n.a.> · render smoke <✅/❌/n.a.> · e2e not run
 - **Changes:** <n> packages (<a> patch/minor, <b> major, <c> peer overrides, <d> replaced), <m> source files,
   <k> test/config files
 - **Effort and risk:** <low | medium | high> — <why: e.g. no internals used, 3 click-outside flows to test by hand>
@@ -35,6 +35,11 @@ File: `docs/react-17-migration-report-<YYYY-MM-DD>.md`
 
 Mismatches and their effect: <…>. Node stays at <v> for this migration (see §9).
 
+- **Local files copied into the worktree** (git-ignored, names only): <`.env.local`, `packages/app/.env`, … | none>.
+  Missing local config the docs require: <… | none>.
+- **Git hooks:** installers disabled during every install (`HUSKY=0`, `SKIP_SIMPLE_GIT_HOOKS=1`, `LEFTHOOK=0`);
+  hooks changed by an install: <no | yes — `install.hooks-diff.txt`, what changed>.
+
 ## 3. Baseline vs. after migration (same Node, same commands)
 | Check | Command | Baseline (`<base>`) | After migration | Delta |
 |-------|---------|---------------------|-----------------|-------|
@@ -42,9 +47,15 @@ Mismatches and their effect: <…>. Node stays at <v> for this migration (see §
 | Lint | | errors / warnings | | |
 | Tests | | suites, passed / failed / skipped | | |
 | React warnings in tests | | count, top 5 | | |
+| Typecheck (tsc / flow) | | errors | | |
 | Build | | exit, size (KB) | | |
+| Storybook build | | exit | | |
 | Docker build | | | | |
-| Render smoke | | | | |
+| Render smoke | | HTTP status, root element, first script, compile errors; browser console if checked | | |
+| E2E (Cypress / Playwright) | not run | scripts found: <…> | not run | manual check |
+
+**Files changed by the checks themselves** (`<step>.modified.txt`; e.g. a formatter or a codegen step):
+<file — step — kept or restored, and why | none>. Steps killed by the timeout (exit 124): <… | none>.
 
 **Pre-existing failures** (already failing on `<base>`, not caused by the migration): <list with log links>.
 
@@ -85,8 +96,11 @@ Used in code but not declared (relies on a transitive install): <…>.
 | 5 | No event pooling | | | | |
 | 6 | Async useEffect cleanup | | | | |
 | 7 | forwardRef/memo returning undefined | | | | |
+| 8 | Native component stacks | | | | |
 | 9 | Internals / private exports | | | | |
 | 10 | SimulateNative removed | | | | |
+| 11 | performance.now timing (test mocks) | | | | |
+| 12 | Warnings as format strings (console.error guards) | | | | |
 
 Legacy APIs that still work on 17 (preparation for 18, not changed): <counts from code-scan>.
 
@@ -130,15 +144,17 @@ Targeted at what the scan and the tests cannot prove:
 - Patch: `docs/react-17-migration-<YYYY-MM-DD>.patch` (`git diff --stat` summary below)
 - Apply on a branch: `git switch -c <branch> origin/<base> && git apply docs/react-17-migration-<date>.patch`
 - Package-manager config added (overrides / resolutions / .npmrc) and why: <…>
-- Cleanup when done: `git worktree remove <WT>` and `rm -rf <ART>`
+- Cleanup when done: `git worktree remove --force <WT>`, `rm -rf <ART>`, and `docker image rm react17-check:<STAMP>`
+  if it was built
 
 ## 12. Not verified
 | What | Why (blocked in Auto mode, no Docker, private registry, …) | How to verify |
+Always list here: the e2e suites (not run) and, without a browser check, the runtime render (console errors).
 
 ## Appendix
 ### A. Commands run
 | Label | Step | Command | Exit | Seconds | Log |
-### B. Peer cross-check (npm strict and yarn classic)
+### B. Peer cross-check (npm default / strict / legacy, yarn classic or berry, pnpm)
 Summary of `peer-check-final/peer-summary.md`.
 ### C. Agent calls
 | Id | Task | Agent | Model | Result |
