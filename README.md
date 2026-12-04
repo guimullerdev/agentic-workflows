@@ -64,6 +64,13 @@ With `ticket`, an epic becomes one PR per child issue, and any other type (story
 becomes a single PR with its subtasks inside, one commit per task. Fields, placeholders and
 defaults: [`git-conventions.md`](skills/pr-create/reference/git-conventions.md).
 
+**Legacy React 16 → 17:** in the app's repository, run `/react-17-migration` (best on Sonnet, in
+Auto permission mode). It works in a detached worktree at the tip of `origin/develop` and never
+commits. It records a baseline (install, lint, tests, build), inventories the dependencies and
+upgrades the blocking ones with the smallest change. Then it moves React to the latest 17.x, re-runs
+everything, and writes `docs/react-17-migration-report-<date>.md` plus a patch. Use
+`--assess-only` for the report without migrating, and `--base`/`--package` for other branches and monorepos.
+
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
 you are in and what the next command is. Run each stage in a new session so you don't carry over context.
 
@@ -155,6 +162,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   pr-review/             # reviews a PR against the project's standards
   frontend-component/    # creates a React component with a test, a11y and standards
   project-skill-bootstrap/  # generates CLAUDE.md, review-rules.md and a project's own skills
+  react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
 agents/                  # subagents (installable in ~/.claude/agents)
   phase-planner.md       # opus*  — breaks a phase into tasks + assigns model/effort
   implementer-fast.md    # haiku  — mechanical tasks

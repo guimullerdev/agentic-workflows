@@ -28,6 +28,12 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
 - **[pr-review](skills/pr-review/SKILL.md)**: reviews a PR against the project rules. Uses the [generic-checklist.md](skills/pr-review/reference/generic-checklist.md) and `reference/stacks/`, which is a symlink to `templates/review-rules`.
 - **[project-skill-bootstrap](skills/project-skill-bootstrap/SKILL.md)**: analyzes a repository and generates its `.claude/` (`CLAUDE.md`, `review-rules.md` and its own skills, if you ask for them). Also uses the `stacks` symlink.
 - **[frontend-component](skills/frontend-component/SKILL.md)**: creates a React component following the project patterns, with tests, accessibility and UI states.
+- **[react-17-migration](skills/react-17-migration/SKILL.md)**: assesses and test-migrates a legacy React 16 project to React 17 in a detached worktree from an up-to-date `develop`, without committing. It does the following:
+  - records a baseline (install, lint, tests, build) on the project's own Node;
+  - inventories dependencies (used or unused, React peer ranges, smallest compatible version) and scans the code for React 17 breaking changes;
+  - researches and validates the upgrade with haiku/sonnet subagents in parallel, cross-checking peers with npm and yarn;
+  - migrates step by step, re-runs everything, and writes a report plus a patch to `docs/`.
+  Its scripts live in `scripts/` (`detect-env.sh`, `copy-local-files.sh`, `run-checks.sh`, `deps-inventory.cjs`, `code-scan.cjs`, `peer-check.sh`, `smoke-render.sh`) and its knowledge in `reference/` (breaking changes, library and tooling matrix, subagent prompts, report template).
 
 ## `templates/`
 - **`project/`**: skeleton that goes into a new project:

@@ -16,7 +16,7 @@ This file is excluded because it has to quote the Portuguese words it documents.
 
 | Location | Pattern | Why |
 | --- | --- | --- |
-| `README.md:~57` | `docs/PLANO.md` | Migration note: projects that still have the old plan must rename it to `docs/PLAN.md` and use English headers. The legacy name has to be spelled out. |
+| `README.md:~79` | `docs/PLANO.md` | Migration note: projects that still have the old plan must rename it to `docs/PLAN.md` and use English headers. The legacy name has to be spelled out. |
 | `skills/run-phase/SKILL.md:~26` | `docs/PLANO.md` | Migration-stop sentence: when only the legacy plan (or Portuguese headers) is found, run-phase stops and tells the user to migrate. There is no fallback parsing. |
 
 ### The plan's own history
