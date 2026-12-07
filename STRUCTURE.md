@@ -9,7 +9,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
 ## `agents/` (subagents, each with a fixed model)
 - **[phase-planner.md](agents/phase-planner.md)** (inherit): reads the phases of the plan and returns atomic tasks. Each task comes with dependencies, files, model and effort.
 - **[architect.md](agents/architect.md)** (inherit, read-only): level 3 tasks, such as data model, global state, security or new architecture. Produces a spec that can be implemented.
-- **[implementer.md](agents/implementer.md)** (sonnet): level 2. Standard features with TDD, or execution of a spec from the architect.
+- **[implementer.md](agents/implementer.md)** (sonnet): level 2. Standard features with TDD, or execution of a spec from the architect. Preloads the `frontend-component` skill and follows `docs/frontend-architecture.md` on `FE:` tasks.
 - **[implementer-fast.md](agents/implementer-fast.md)** (haiku): level 1. Mechanical tasks, such as boilerplate, renaming or obvious CRUD.
 - **[pr-reviewer.md](agents/pr-reviewer.md)** (sonnet, read-only): reviews a diff and returns blockers, suggestions and questions with `file:line`.
 
@@ -33,7 +33,13 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
   - inventories dependencies (used or unused, React peer ranges, smallest compatible version) and scans the code for React 17 breaking changes;
   - researches and validates the upgrade with haiku/sonnet subagents in parallel, cross-checking peers with npm and yarn;
   - migrates step by step, re-runs everything, and writes a report plus a patch to `docs/`.
-  Its scripts live in `scripts/` (`detect-env.sh`, `copy-local-files.sh`, `run-checks.sh`, `deps-inventory.cjs`, `code-scan.cjs`, `peer-check.sh`, `smoke-render.sh`) and its knowledge in `reference/` (breaking changes, library and tooling matrix, subagent prompts, report template).
+  Its scripts live in `scripts/` (`detect-env.sh`, `copy-local-files.sh`, `run-checks.sh`, `deps-inventory.cjs`, `code-scan.cjs`, `peer-check.sh`, `smoke-render.sh`) and its knowledge in `reference/` (breaking changes, library and tooling matrix, subagent prompts, report template, and the task template to hand the report and patch to an agent).
+- **[frontend-audit](skills/frontend-audit/SKILL.md)**: guides and validates an agent's front-end work. It is self-contained, so an agent on another machine can use it. It has four modes:
+  - `brief` (the agent, before coding): decides whether the task needs UI and lists the points (route, screen, data, states, texts, tests) with files, examples to copy, constraints and verify commands, in `.frontend-audit/brief.md` ([brief-template.md](skills/frontend-audit/reference/brief-template.md));
+  - `check` (the agent, before the PR): `scripts/fe-check.cjs` validates the diff against the brief (backend-only diff, screen without route, code without test, new deps, debug leftovers, language and test-library mismatches), then the agent confirms behavior and runs the tests;
+  - `map`: `scripts/fe-scan.cjs` + [architecture-template.md](skills/frontend-audit/reference/architecture-template.md) → `docs/frontend-architecture.md`;
+  - `plan` (human): UI gaps in a plan or ticket with [gap-checklist.md](skills/frontend-audit/reference/gap-checklist.md), including how to plan a `react-17-migration` patch.
+  [readiness-checks.md](skills/frontend-audit/reference/readiness-checks.md) says whether a repo is ready for an agent; [agent-instructions.md](skills/frontend-audit/reference/agent-instructions.md) has the snippet for the agent and how to install the skill on another machine. Never edits app code and never commits.
 
 ## `templates/`
 - **`project/`**: skeleton that goes into a new project:
@@ -44,6 +50,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
 
 ## `docs/`
 - **[flow.svg](docs/flow.svg)**: flow diagram.
+- **[frontend-audit-flow.svg](docs/frontend-audit-flow.svg)**: how an agent uses `frontend-audit`: setup with `--agent`, the triggers, `brief` → implement → `check` (loop on FAIL) → PR.
 - **`best-practices/`**:
   - [model-selection.md](docs/best-practices/model-selection.md): table of level → model, with the rule "the cheapest one that gets it right the first time". `run-phase` uses this table.
   - [output-contract.md](docs/best-practices/output-contract.md): what agents and skills return, so as not to inflate the context of the caller.
