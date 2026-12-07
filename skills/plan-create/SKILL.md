@@ -49,7 +49,7 @@ Criteria for a good phase:
 - Has a **verifiable** done criterion (command, test, observable behavior),
   never "working well".
 - States its `UI`: the screens/routes it adds or changes, or `none — <reason>`. Something the
-  user sees means a front-end bullet in the Scope (`../frontend-audit/reference/gap-checklist.md` §1).
+  user sees means a front-end bullet in the Scope (`../frontend-audit/reference/brief.md` §1).
 
 Order by risk: whatever brings down the rest of the plan if wrong comes first.
 
