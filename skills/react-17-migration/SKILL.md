@@ -169,6 +169,7 @@ Verdict (GO / GO WITH CONDITIONS / NO-GO), baseline vs. final table, packages th
 incompatibilities, and paths: report, patch, worktree, artifacts. Give the cleanup commands
 (`git worktree remove --force $WT`, `rm -rf $ART`, `docker image rm react17-check:$STAMP` if built) but do not
 run them.
+To turn the result into a PR, point to `reference/agent-task-template.md`: what to give an agent and the task text.
 
 ## Agents
 | Id | Work | `subagent_type` | Model | Parallel |
@@ -191,3 +192,4 @@ blocks are in `reference/subagents.md`. If the account lacks a model, use the se
 - `reference/ecosystem.md`: resolution ladder, library and tooling facts, Node/Docker, package-manager commands.
 - `reference/subagents.md`: prompts and return blocks for D1–D5.
 - `reference/report-template.md`: the report structure.
+- `reference/agent-task-template.md`: handing the report and patch to an agent as a task.
