@@ -26,16 +26,21 @@ Look in this order: `--plan`, `docs/PLAN.md`, `PLAN.md`, `ROADMAP.md`.
 
 If the only plan found is `docs/PLANO.md`, or the plan uses Portuguese headers, stop without parsing it and tell the user to migrate (rename to `docs/PLAN.md` and switch to the English headers).
 
-Phase headers are English only: Phase N, Goal, Jira, Depends on, Scope, Out of scope,
+Phase headers are English only: Phase N, Goal, Jira, Depends on, Scope, UI, Out of scope,
 Likely files, Done criteria, Risk, Open questions, and the checkbox `- [ ] done` (or `- [x] done`).
-The "next phase" is the first one with an unchecked box.
-Also read `CLAUDE.md`, `CONTRIBUTING.md` and `.claude/review-rules.md` if they exist.
+The "next phase" is the first one with an unchecked box. `UI` is optional in older plans.
+Also read `CLAUDE.md`, `CONTRIBUTING.md`, `.claude/review-rules.md` and
+`docs/frontend-architecture.md` if they exist. A requested phase with front-end work (`UI` not
+`none`, or done criteria the user can see) and no `docs/frontend-architecture.md` → tell the user in
+one line that `/frontend-audit --map-only` gives the agents the front-end map; continue unless they stop.
 From `CLAUDE.md`, take the **Git conventions** section (PR granularity, Branch, PR title, Plan) as
 described in `../pr-create/reference/git-conventions.md`; missing lines use the defaults there.
 
 ### 2. Plan (subagent `phase-planner`)
-Pass the requested phases, the files above and the **PR granularity**, and say whether
-**opus is available** (see "Opus unavailable" below). It returns the table:
+Pass the requested phases, the files above (including the path of
+`docs/frontend-architecture.md` when it exists) and the **PR granularity**, and say whether
+**opus is available** (see "Opus unavailable" below). It returns the table (task names start with
+`FE:`, `BE:` or `—`):
 
 | # | Task | Jira | Files | Depends on | V | R | Model | Effort | Done criteria |
 
@@ -72,6 +77,9 @@ For each batch (tasks with no pending dependency and no files in common):
 - Each agent's prompt: task, files, done criteria, test command,
   "do not touch other files" and "return in the standard block" (output contract in
   `reference/output-contract.md`). Do not pass raw JSON or conversation history.
+- `FE:` tasks also get: "read `docs/frontend-architecture.md` first and follow its recipe and
+  example files" (when it exists), the front-end one-file test command, and, if the task consumes a
+  backend task of the same phase, the endpoint contract from the plan's Scope.
 - **Call log:** before each Agent call, write a visible line
   `▶ T<#> <task> → <agent> · <model> · effort <effort|default> · worktree <branch>`
   and, on return, `✔/✖ T<#> <agent> (<model>) — <1-line summary>`. This also applies

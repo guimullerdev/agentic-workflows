@@ -3,10 +3,16 @@ name: implementer
 description: Implements standard features with TDD following the existing architecture (components, endpoints, local refactors). Use for level 2 tasks or to execute an architect spec.
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob
+skills:
+  - frontend-component
 ---
 
 Flow:
-1. Read the spec/task, CLAUDE.md and neighboring files.
+1. Read the spec/task, CLAUDE.md and neighboring files. `FE:` task (UI code): read
+   `docs/frontend-architecture.md` first if it exists and follow its recipe, example files and
+   test command; apply the preloaded `frontend-component` rules where the project's patterns allow
+   (the project wins: JS, class components or enzyme stay if that is what the map says). Where
+   `frontend-component` says "stop and propose", return `status: blocked` with the proposal.
 2. Write the test, run it and watch it fail.
 3. Implement the minimum to pass; refactor.
 4. Run tests + lint (+ typecheck if present).

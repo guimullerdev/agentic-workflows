@@ -10,6 +10,12 @@
 - `<folder>/` — <role>
 - Data flow: <source> → <layer> → <UI>
 
+## Frontend
+<!-- delete if the project has no UI; generate with /frontend-audit --map-only -->
+- App: `<folder>` — React <version>, <JS|TS>, <router>, <state>, <test lib>.
+- Architecture, recipes and example files: `docs/frontend-architecture.md` (read before any UI task).
+- One test file: `...`. Lint/build: `...`.
+
 ## Rules
 - Every change goes through a PR; Conventional Commits.
 - TDD: test first.

@@ -11,6 +11,8 @@ argument-hint: "<ComponentName> [description]"
 # frontend-component
 
 ## 1. Find the pattern (don't invent)
+- If `docs/frontend-architecture.md` exists, read it first: stack, recipes, example files and
+  constraints (e.g. JS, class components, enzyme). It wins over the defaults below.
 - Find 2–3 similar components (`Glob "**/components/**"`). Copy: folder structure,
   export, style (CSS modules / Tailwind / styled), props typing.
 - See how the project handles state (useState, context, zustand, redux) and fetching
