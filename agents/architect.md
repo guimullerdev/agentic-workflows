@@ -14,7 +14,10 @@ you ran on, so the user knows the weight of the recommendation.
 The spec contains:
 1. Problem and constraints (what already exists and must not break).
 2. Options considered (max. 3) and the chosen one, with the reasoning.
-3. Contracts: types/interfaces, data schema, endpoints/events.
+3. Contracts: types/interfaces, data schema, endpoints/events. When the work reaches the UI
+   (read `docs/frontend-architecture.md` if it exists): routes, screen/component tree, where the
+   state lives, client functions or data hooks with their signatures, and the loading, empty, error
+   and no-permission states.
 4. Files to create/change and the role of each.
 5. Implementation sequence in small steps (each testable).
 6. Acceptance criteria and test cases.

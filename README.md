@@ -71,6 +71,23 @@ upgrades the blocking ones with the smallest change. Then it moves React to the 
 everything, and writes `docs/react-17-migration-report-<date>.md` plus a patch. Use
 `--assess-only` for the report without migrating, and `--base`/`--package` for other branches and monorepos.
 
+**Front-end tasks with any agent:** `frontend-audit` is self-contained (Markdown + two Node scripts),
+so an agent on another machine can use it. Copy `skills/frontend-audit/` into the app repository
+(`.claude/skills/frontend-audit/`, committed) and paste the snippet from
+[`agent-instructions.md`](skills/frontend-audit/reference/agent-instructions.md) into the agent's
+instructions (or preload it in a subagent with `skills:`). The agent then calls it twice per task:
+
+```text
+/frontend-audit brief "<task or KEY-123>"   # before coding: does it need UI? points, files, examples, constraints, how to verify
+/frontend-audit check                       # before the PR: validates the diff against the brief and runs the tests; fix every FAIL
+```
+
+`brief` and `check` never stop to ask and write only to `.frontend-audit/` (git-ignored locally). A
+human can also run `/frontend-audit map --write` (writes `docs/frontend-architecture.md`),
+`/frontend-audit plan <KEY>` (UI gaps in a plan or ticket) or `/frontend-audit --agent <agent file>`
+(is this repo, and this agent, ready for front-end work?). Flow: [docs/frontend-audit-flow.svg](docs/frontend-audit-flow.svg). In this kit, `phase-planner` also tags tasks `FE:`/`BE:` and `implementer`
+follows the map with `frontend-component` preloaded. On React 16 it points to `/react-17-migration`.
+
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
 you are in and what the next command is. Run each stage in a new session so you don't carry over context.
 
@@ -163,6 +180,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   frontend-component/    # creates a React component with a test, a11y and standards
   project-skill-bootstrap/  # generates CLAUDE.md, review-rules.md and a project's own skills
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
+  frontend-audit/        # brief before / check after a front-end task, for any agent; architecture map; UI gaps
 agents/                  # subagents (installable in ~/.claude/agents)
   phase-planner.md       # opus*  — breaks a phase into tasks + assigns model/effort
   implementer-fast.md    # haiku  — mechanical tasks
@@ -172,6 +190,7 @@ agents/                  # subagents (installable in ~/.claude/agents)
 templates/project/       # .claude/ skeleton + docs/WORKFLOW.md (state and cycle) for a new project
 templates/review-rules/  # PR rules per stack: nestjs.md, spring.md, react.md
 docs/flow.svg           # flow diagram (used above)
+docs/frontend-audit-flow.svg  # how an agent uses frontend-audit (brief → implement → check → PR)
 docs/best-practices/     # guides: skills, subagents, worktrees, model selection, workflows
 notes/                   # project evaluations (e.g. notebook-monitor)
 scripts/install.sh       # symlinks skills/agents into ~/.claude

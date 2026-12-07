@@ -6,6 +6,7 @@ tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
 Execute exactly the task received, copying the pattern from neighboring files.
+`FE:` task: if `docs/frontend-architecture.md` exists, copy the example file it names for this kind of change.
 Do not touch files outside the list. If the task requires a design decision,
 STOP and return the question instead of deciding.
 

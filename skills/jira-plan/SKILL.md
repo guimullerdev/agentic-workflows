@@ -51,8 +51,8 @@ Attachments and images: only mention that they exist; do not download files.
 
 ### 3. Check the repository state (`Explore` subagent)
 Same as step 2 of `plan-create`: stack, test and lint commands, where each subtask
-will touch code, what **already exists**, and project rules (`CLAUDE.md`,
-`.claude/review-rules.md`). Take the **Git conventions** section of `CLAUDE.md`
+will touch code (backend **and** front end), what **already exists**, and project rules (`CLAUDE.md`,
+`.claude/review-rules.md`, `docs/frontend-architecture.md`). Take the **Git conventions** section of `CLAUDE.md`
 (`../pr-create/reference/git-conventions.md`): `PR granularity` and `Plan` change steps 4 and 6. Pass the subagent the summary of the subtasks, not the raw JSON.
 
 ### 4. Map subtasks → phases (`architect` subagent)
@@ -76,6 +76,11 @@ Mapping rules with `PR granularity: ticket` (one ticket = one PR), by the root i
 In both modes:
 - Done criteria = the subtask's acceptance criteria, rewritten as something
   **verifiable** (command, test, behavior). Vague criteria in Jira → open question.
+- `UI` of each phase (see the plan template): an acceptance criterion that describes something the
+  user sees or does, or a backend change a screen already consumes → the screens/routes, with
+  front-end bullets in the Scope; pure backend → `none — <reason>`; unclear → open question with the
+  key. The front end is in another repository → list the UI items under "Out of plan (other repo)".
+  Detailed rules: `../frontend-audit/reference/gap-checklist.md` §1.
 - Dependencies: `is blocked by` links + what the code requires. Order by risk.
 - Subtask with no relation to code (manual deploy, alignment, external doc) → stays out of
   the phases and is listed under "Out of plan (Jira)" at the end, for the user to handle.

@@ -32,7 +32,8 @@ Ask the subagent, and do not read the repo yourself:
 - Stack, framework, test and lint commands.
 - Folder structure and layers; where the goal will touch.
 - What of the goal **already exists** partially (avoids a duplicate phase).
-- Rules already written: `CLAUDE.md`, `.claude/review-rules.md`, `CONTRIBUTING.md`, ADRs.
+- Rules already written: `CLAUDE.md`, `.claude/review-rules.md`, `CONTRIBUTING.md`, ADRs,
+  `docs/frontend-architecture.md`.
 
 Do not start the app, Docker or a database.
 
@@ -47,6 +48,8 @@ Criteria for a good phase:
 - Depends at most on the previous phase. Cross dependency → reorder.
 - Has a **verifiable** done criterion (command, test, observable behavior),
   never "working well".
+- States its `UI`: the screens/routes it adds or changes, or `none — <reason>`. Something the
+  user sees means a front-end bullet in the Scope (`../frontend-audit/reference/gap-checklist.md` §1).
 
 Order by risk: whatever brings down the rest of the plan if wrong comes first.
 

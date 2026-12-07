@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1120" viewBox="0 0 960 1120" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/></marker></defs>
+<rect x="0" y="0" width="960" height="1120" rx="10" fill="#ffffff"/>
+<text x="28" y="40" font-size="17" fill="#1f2328" xml:space="preserve" font-weight="700">frontend-audit — how your agent gets the front-end part of a task done</text>
+<text x="28" y="62" font-size="12.5" fill="#57606a" xml:space="preserve">blue = the skill · yellow = your agent · green = you · gray cards = what the skill writes in .frontend-audit/ (ignored by git)</text>
+<rect x="48" y="84" width="884" height="98" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="64" y="106" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">0 · Diagnose and set up the agent — you, once per repo</text>
+<text x="64" y="125" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/frontend-audit --agent .claude/agents/dev.md      then      /frontend-audit map --write</text>
+<text x="64" y="143" font-size="11.5" fill="#57606a" xml:space="preserve">R1–R8: is the UI in this repo? tests? React version? architecture map?</text>
+<text x="64" y="160" font-size="11.5" fill="#57606a" xml:space="preserve">R9, the agent itself: skill preloaded? can it edit files and run tests? does its description say only “backend”? → proposed fix</text>
+<rect x="610" y="214" width="322" height="162" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="624" y="236" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">How brief gets called</text>
+<text x="624" y="258" font-size="11" fill="#1f2328" xml:space="preserve">A  standing rule in CLAUDE.md / AGENTS.md / prompt:</text>
+<text x="624" y="275.5" font-size="11" fill="#57606a" xml:space="preserve">   brief on EVERY task  (recommended)</text>
+<text x="624" y="293.0" font-size="11" fill="#1f2328" xml:space="preserve">B  subagent preloads it:</text>
+<text x="624" y="310.5" font-size="11" fill="#0969da" xml:space="preserve">   skills: [frontend-audit]</text>
+<text x="624" y="328.0" font-size="11" fill="#1f2328" xml:space="preserve">C  automatic, from the skill description</text>
+<text x="624" y="345.5" font-size="11" fill="#1f2328" xml:space="preserve">D  you write “UI:” or tag the ticket frontend</text>
+<polyline points="771,182 771,214" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<text x="779" y="202" font-size="11" fill="#57606a" xml:space="preserve">sets up A + B</text>
+<rect x="48" y="214" width="344" height="52" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="64" y="236" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">1 · You give your agent a task</text>
+<text x="64" y="255" font-size="11.5" fill="#57606a" xml:space="preserve">“PROJ-123”  ·  “UI: rental details page”</text>
+<polyline points="220,266 220,290" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="48" y="290" width="344" height="56" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="64" y="312" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">2 · Your agent starts the task</text>
+<text x="64" y="331" font-size="11.5" fill="#57606a" xml:space="preserve">any machine · skill copied into the app repo</text>
+<polyline points="610,318 392,318" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="501" y="310" font-size="11" fill="#57606a" xml:space="preserve" text-anchor="middle">calls brief first</text>
+<polyline points="220,346 220,370" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="48" y="370" width="344" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="64" y="392" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">3 · brief</text>
+<text x="64" y="411" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/frontend-audit brief "&lt;task&gt;"</text>
+<text x="64" y="429" font-size="11.5" fill="#57606a" xml:space="preserve">reads the task · scans the repo · reads the map</text>
+<rect x="610" y="392" width="322" height="176" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="624" y="414" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">brief.md</text>
+<text x="624" y="436" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ui: yes — AC2 “user sees the details”</text>
+<text x="624" y="453.5" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">- [ ] P1 route   files: src/App.js</text>
+<text x="624" y="471.0" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">- [ ] P2 screen  files: RentalDetails.jsx</text>
+<text x="624" y="488.5" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">- [ ] P3 data    like: services/api.js:3</text>
+<text x="624" y="506.0" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">- [ ] P4 test    files: RentalDetails.test.js</text>
+<text x="624" y="523.5" font-size="11" fill="#57606a" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">constraints: JS · hooks · enzyme · antd 3</text>
+<text x="624" y="541.0" font-size="11" fill="#57606a" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">verify: yarn test src/pages/Rentals</text>
+<polyline points="392,420 610,420" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<text x="501" y="412" font-size="11" fill="#57606a" xml:space="preserve" text-anchor="middle">writes</text>
+<polyline points="220,442 220,466" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polygon points="220,466 292,506 220,546 148,506" fill="#ffffff" stroke="#afb8c1" stroke-width="1.5"/>
+<text x="220" y="511" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600" text-anchor="middle">ui?</text>
+<rect x="420" y="470" width="160" height="30" rx="15" fill="#f6f8fa" stroke="#afb8c1"/>
+<text x="500" y="489" font-size="11.5" fill="#1f2328" xml:space="preserve" text-anchor="middle">no → normal backend flow</text>
+<polyline points="292,506 420,485" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="420" y="510" width="160" height="30" rx="15" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="500" y="529" font-size="11.5" fill="#1f2328" xml:space="preserve" text-anchor="middle">unclear → asks you</text>
+<polyline points="292,506 420,525" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="420" y="550" width="160" height="30" rx="15" fill="#f6f8fa" stroke="#afb8c1"/>
+<text x="500" y="569" font-size="11.5" fill="#1f2328" xml:space="preserve" text-anchor="middle">other repo → reports it</text>
+<polyline points="292,506 420,565" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polyline points="220,546 220,584" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="228" y="570" font-size="11.5" fill="#1f2328" xml:space="preserve" font-weight="600">yes</text>
+<rect x="48" y="584" width="344" height="72" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="64" y="606" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">4 · Agent implements backend + front end</text>
+<text x="64" y="625" font-size="11.5" fill="#57606a" xml:space="preserve">every point P1…Pn · copies the like: examples</text>
+<text x="64" y="642" font-size="11.5" fill="#57606a" xml:space="preserve">follows the project's patterns (JS, enzyme…)</text>
+<polyline points="220,656 220,680" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="48" y="680" width="344" height="72" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="64" y="702" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">5 · check</text>
+<text x="64" y="721" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/frontend-audit check</text>
+<text x="64" y="739" font-size="11.5" fill="#57606a" xml:space="preserve">diff vs brief (fe-check.cjs) · behavior · tests</text>
+<rect x="610" y="680" width="322" height="150" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="624" y="702" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">check.md</text>
+<text x="624" y="724" font-size="11" fill="#cf222e" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">verdict: FAIL</text>
+<text x="624" y="741.5" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fail screen-not-routed  RentalHistory.jsx</text>
+<text x="624" y="759.0" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fail no-test</text>
+<text x="624" y="776.5" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">warn hardcoded-url  RentalHistory.jsx:2</text>
+<text x="624" y="794.0" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">warn no-loading-state  RentalHistory.jsx</text>
+<text x="624" y="811.5" font-size="11" fill="#57606a" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">P1 missing · P2 touched · P4 not created</text>
+<polyline points="392,712 610,712" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<text x="501" y="704" font-size="11" fill="#57606a" xml:space="preserve" text-anchor="middle">writes</text>
+<polyline points="220,752 220,776" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polygon points="220,776 292,816 220,856 148,816" fill="#ffffff" stroke="#afb8c1" stroke-width="1.5"/>
+<text x="220" y="821" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600" text-anchor="middle">verdict?</text>
+<polyline points="148,816 22,816 22,620 48,620" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="30" y="808" font-size="11.5" fill="#cf222e" xml:space="preserve" font-weight="700">FAIL</text>
+<text x="30" y="834" font-size="11" fill="#57606a" xml:space="preserve">fix the list,</text>
+<text x="30" y="850" font-size="11" fill="#57606a" xml:space="preserve">run check again</text>
+<polyline points="220,856 220,888" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="228" y="874" font-size="11.5" fill="#1f2328" xml:space="preserve" font-weight="600">PASS · PASS WITH NOTES</text>
+<rect x="48" y="888" width="344" height="52" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="64" y="910" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">6 · Agent opens the PR</text>
+<text x="64" y="929" font-size="11.5" fill="#57606a" xml:space="preserve">verdict and notes in the description</text>
+<polyline points="220,940 220,964" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="48" y="964" width="344" height="52" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="64" y="986" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">7 · You review and merge</text>
+<rect x="610" y="856" width="322" height="160" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="624" y="878" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">What the agent was missing</text>
+<text x="624" y="900" font-size="11" fill="#1f2328" xml:space="preserve">The decision  →  brief</text>
+<text x="624" y="917.5" font-size="11" fill="#57606a" xml:space="preserve">“does this change a screen?” on every task</text>
+<text x="624" y="935.0" font-size="11" fill="#1f2328" xml:space="preserve">The map  →  docs/frontend-architecture.md</text>
+<text x="624" y="952.5" font-size="11" fill="#57606a" xml:space="preserve">routes, screens, API client, tests, examples</text>
+<text x="624" y="970.0" font-size="11" fill="#1f2328" xml:space="preserve">The proof  →  check</text>
+<text x="624" y="987.5" font-size="11" fill="#57606a" xml:space="preserve">no PR while the UI part is missing</text>
+<text x="28" y="1060" font-size="12" fill="#57606a" xml:space="preserve">The skill never edits app code, commits or stops to ask mid-task: open questions come back in its output.</text>
+<text x="28" y="1080" font-size="12" fill="#57606a" xml:space="preserve">Install: copy skills/frontend-audit/ to &lt;app repo&gt;/.claude/skills/ · snippet and subagent example: reference/agent-instructions.md</text>
+</svg>

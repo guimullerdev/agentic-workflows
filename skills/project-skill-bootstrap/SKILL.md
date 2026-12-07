@@ -35,6 +35,8 @@ Do not start the app, Docker or a database: the goal is the code's patterns.
   `Architecture`, `Required patterns`, `Anti-patterns (blocking)`, `Tests`, `PR`.
   When updating an existing file with legacy Portuguese headings, keep the content and migrate the headings.
 - Optional: `.claude/skills/<name>/SKILL.md` for flows specific to this project.
+- The repo has a React app → suggest `/frontend-audit --map-only` afterwards: it writes
+  `docs/frontend-architecture.md` and the `## Frontend` section the agents read.
 
 ## 3. Confirm
 Show the inferred rules and mark what is **inferred** vs **documented**.
