@@ -25,7 +25,7 @@ Then `/frontend-audit map --write` saves `docs/frontend-architecture.md` for eve
 
 ## How the skill gets called
 
-Use **A** always; add **B** when the agent is a subagent. **C** and **D** are extras.
+Use **A** always; add **B** when the agent is a subagent; **E** when it orchestrates subagents. **C** and **D** are extras.
 
 | | Trigger | Who decides | Reliability |
 |---|---|---|---|
@@ -89,6 +89,19 @@ the tasks that go wrong are exactly the ones that look backend-only.
 Snippet A already makes `UI:` and a frontend label count. On Claude Code you can also add a
 `UserPromptSubmit` hook on the agent's machine that adds "run `/frontend-audit brief` first" to
 any prompt matching your keywords; a hook runs every time, without depending on the model.
+
+### E. Inside an orchestrator with implementer, QA and reviewer subagents
+
+Keep one pipeline: the UI work goes through the same roles as the backend work, no separate
+front-end agent. Each role gets only what it needs.
+
+| Role | Does | Loads |
+|---|---|---|
+| Orchestrator (plans) | runs `/frontend-audit brief "<ticket>"` once per ticket in each UI repo it may touch; `ui: yes` adds that repo to the plan (after the API it consumes, or in parallel when the contract is fixed); `unclear` is a requirement question | `SKILL.md` + `reference/brief.md` (≈ 2.5k tokens) |
+| Implementer | implements every point of `.frontend-audit/brief.md` with the backend work, copying the `like:` examples | the brief file |
+| QA | runs `node <SKILL_DIR>/scripts/fe-check.cjs --repo <repo> --out <tmp>` and the brief's verify commands; every FAIL and every missing point is a finding routed back to the implementer; manual points are "not verified" without a browser | nothing: a script and the brief |
+| Reviewer | gets the brief's points with the requirements, and the diff | the brief file |
+| PR / report | `UI: <ui line>` and the check verdict in the testing section | — |
 
 ### Optional gate in CI
 

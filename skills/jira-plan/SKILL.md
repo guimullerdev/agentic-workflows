@@ -80,7 +80,7 @@ In both modes:
   user sees or does, or a backend change a screen already consumes → the screens/routes, with
   front-end bullets in the Scope; pure backend → `none — <reason>`; unclear → open question with the
   key. The front end is in another repository → list the UI items under "Out of plan (other repo)".
-  Detailed rules: `../frontend-audit/reference/gap-checklist.md` §1.
+  Detailed rules: `../frontend-audit/reference/brief.md` §1.
 - Dependencies: `is blocked by` links + what the code requires. Order by risk.
 - Subtask with no relation to code (manual deploy, alignment, external doc) → stays out of
   the phases and is listed under "Out of plan (Jira)" at the end, for the user to handle.
