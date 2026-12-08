@@ -38,6 +38,12 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
   - `brief` (before coding): decides whether the task needs UI and writes the points (route, screen, data, states, texts, tests) with files, examples, constraints and verify commands to `.frontend-audit/brief.md`, following [brief.md](skills/frontend-audit/reference/brief.md) (also turns a `react-17-migration` report into points);
   - `check` (before the PR): `scripts/fe-check.cjs` validates the diff against the brief, then behavior and tests; a QA subagent can run the script without loading the skill.
   Human modes live in [human-modes.md](skills/frontend-audit/reference/human-modes.md): `map` (`scripts/fe-scan.cjs` + [architecture-template.md](skills/frontend-audit/reference/architecture-template.md) → `docs/frontend-architecture.md`), `plan` (UI gaps in a plan or ticket) and readiness / `--agent` (R1–R9). [agent-instructions.md](skills/frontend-audit/reference/agent-instructions.md) has the snippet for an agent, the subagent example, the role split for an orchestrator with implementer/QA/reviewer subagents, and installation on another machine. Never edits app code and never commits.
+- **[ui-tour](skills/ui-tour/SKILL.md)**: screenshots of every screen of a running front end (demo/stage, or a local dev server), logged in with a test user, per viewport. Lives as a self-contained `ui-tour/` folder inside an existing Playwright project and runs without the skill:
+  - `setup`: copies [template/](skills/ui-tour/template/) (Playwright config, login setup, specs, `lib.cjs`, `gallery.cjs`, `figma.cjs`), fills `ui-tour.config.json` (targets, login by form, API or pasted cookie) and lists the static routes with `scripts/routes.cjs`;
+  - `discover`: crawls `<a href>` links only (never clicks; logout/delete-like links skipped), one page per route pattern, and writes `screens.json` (human edits survive re-runs) and `navigation.json` (global menu + content links);
+  - `capture`: one screenshot per screen × viewport, plus the gallery (`index.html`) and `summary.md` (redirect to login, HTTP and JS errors, failed requests, endless loading, API calls per screen);
+  - `figma`: `figma.cjs` packs a run for the Figma MCP (images, `use_figma` layout code in chunks, `upload_assets` batches); after the user's yes the skill builds one page per run with a summary card, a section per route group and a card per screen (screenshot per viewport, route, problems, prototype links between screens). No comments: the MCP cannot create them, so problems are written on the cards.
+  Fields and output in [config.md](skills/ui-tour/reference/config.md). Secrets stay in `ui-tour/.env`; screenshots stay in `ui-tour/out/` until the `figma` step.
 
 ## `templates/`
 - **`project/`**: skeleton that goes into a new project:
@@ -49,6 +55,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
 ## `docs/`
 - **[flow.svg](docs/flow.svg)**: flow diagram.
 - **[frontend-audit-flow.svg](docs/frontend-audit-flow.svg)**: how an agent uses `frontend-audit`: setup with `--agent`, the triggers, `brief` → implement → `check` (loop on FAIL) → PR.
+- **[ui-tour-flow.svg](docs/ui-tour-flow.svg)**: how to use `ui-tour`: setup and login check → discover → review `screens.json` → capture → gallery → `figma` (package, your yes, page with a card per screen and prototype links).
 - **`best-practices/`**:
   - [model-selection.md](docs/best-practices/model-selection.md): table of level → model, with the rule "the cheapest one that gets it right the first time". `run-phase` uses this table.
   - [output-contract.md](docs/best-practices/output-contract.md): what agents and skills return, so as not to inflate the context of the caller.

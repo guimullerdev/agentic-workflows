@@ -88,6 +88,23 @@ human can also run `/frontend-audit map --write` (writes `docs/frontend-architec
 (is this repo, and this agent, ready for front-end work?). Flow: [docs/frontend-audit-flow.svg](docs/frontend-audit-flow.svg). In this kit, `phase-planner` also tags tasks `FE:`/`BE:` and `implementer`
 follows the map with `frontend-component` preloaded. On React 16 it points to `/react-17-migration`.
 
+**Screenshots of every screen:** in the repository of a Playwright (QA/e2e) project, run
+`/ui-tour setup --app <front source>`. It creates a self-contained `ui-tour/` folder there, asks for
+the targets (demo, stage, or a local dev server with its command and port) and the login (form, API
+or pasted cookie), and checks the login with the test user you put in `ui-tour/.env`. Then:
+
+```text
+/ui-tour discover            # crawls the links logged in (never clicks) → ui-tour/screens.json (edit names, skip)
+/ui-tour capture             # one screenshot per screen × viewport → gallery + summary.md (problems, API calls)
+/ui-tour capture --target stage
+/ui-tour figma               # after your yes: a Figma page with a card per screen (screenshots, route, problems, links)
+```
+
+`figma` needs the remote Figma MCP connected and edit access to the file: `figma.cjs` builds the
+package (images, layout code, upload batches) and the skill sends it with `use_figma` and `upload_assets`.
+The folder runs without the skill too (`npx playwright test -c ui-tour --project='capture-*'`).
+Config fields: [`config.md`](skills/ui-tour/reference/config.md). Flow: [docs/ui-tour-flow.svg](docs/ui-tour-flow.svg).
+
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
 you are in and what the next command is. Run each stage in a new session so you don't carry over context.
 
@@ -181,6 +198,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   project-skill-bootstrap/  # generates CLAUDE.md, review-rules.md and a project's own skills
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
   frontend-audit/        # brief before / check after a front-end task, for any agent; architecture map; UI gaps
+  ui-tour/               # logs into the app, maps the routes, screenshots every screen per viewport + gallery + Figma page
 agents/                  # subagents (installable in ~/.claude/agents)
   phase-planner.md       # opus*  — breaks a phase into tasks + assigns model/effort
   implementer-fast.md    # haiku  — mechanical tasks
@@ -191,6 +209,7 @@ templates/project/       # .claude/ skeleton + docs/WORKFLOW.md (state and cycle
 templates/review-rules/  # PR rules per stack: nestjs.md, spring.md, react.md
 docs/flow.svg           # flow diagram (used above)
 docs/frontend-audit-flow.svg  # how an agent uses frontend-audit (brief → implement → check → PR)
+docs/ui-tour-flow.svg   # how to use ui-tour (setup → discover → capture → figma)
 docs/best-practices/     # guides: skills, subagents, worktrees, model selection, workflows
 notes/                   # project evaluations (e.g. notebook-monitor)
 scripts/install.sh       # symlinks skills/agents into ~/.claude
