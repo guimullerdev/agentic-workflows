@@ -88,10 +88,13 @@ human can also run `/frontend-audit map --write` (writes `docs/frontend-architec
 (is this repo, and this agent, ready for front-end work?). Flow: [docs/frontend-audit-flow.svg](docs/frontend-audit-flow.svg). In this kit, `phase-planner` also tags tasks `FE:`/`BE:` and `implementer`
 follows the map with `frontend-component` preloaded. On React 16 it points to `/react-17-migration`.
 
-**Screenshots of every screen:** in the repository of a Playwright (QA/e2e) project, run
-`/ui-tour setup --app <front source>`. It creates a self-contained `ui-tour/` folder there, asks for
-the targets (demo, stage, or a local dev server with its command and port) and the login (form, API
-or pasted cookie), and checks the login with the test user you put in `ui-tour/.env`. Then:
+**Screenshots of every screen:** open a session in the front-end repo and run `/ui-tour setup`. It
+reads the routes and the unit tests (URLs each screen is rendered at, headings, mocked API calls),
+creates `ui-tour/` at the repo root as its own Playwright project (own `package.json`; the front's
+dependencies, lockfile and test runner stay untouched; Playwright installed there after your yes),
+asks for the targets (demo, stage, or the local dev server it found) and the login (form, API or
+pasted cookie), and checks the login with the test user you put in `ui-tour/.env`. It also tells
+you whether the front's tsconfig, ESLint or git would see the folder. Then:
 
 ```text
 /ui-tour discover            # crawls the links logged in (never clicks) → ui-tour/screens.json (edit names, skip)
@@ -102,7 +105,7 @@ or pasted cookie), and checks the login with the test user you put in `ui-tour/.
 
 `figma` needs the remote Figma MCP connected and edit access to the file: `figma.cjs` builds the
 package (images, layout code, upload batches) and the skill sends it with `use_figma` and `upload_assets`.
-The folder runs without the skill too (`npx playwright test -c ui-tour --project='capture-*'`).
+The folder runs without the skill too: `cd ui-tour && npm run capture`.
 Config fields: [`config.md`](skills/ui-tour/reference/config.md). Flow: [docs/ui-tour-flow.svg](docs/ui-tour-flow.svg).
 
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
