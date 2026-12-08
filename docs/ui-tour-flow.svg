@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1316" viewBox="0 0 960 1316" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/></marker></defs>
+<rect x="0" y="0" width="960" height="1316" rx="10" fill="#ffffff"/>
+<text x="28" y="40" font-size="17" fill="#1f2328" xml:space="preserve" font-weight="700">ui-tour — every screen, logged in, screenshotted, and laid out in Figma</text>
+<text x="28" y="62" font-size="12.5" fill="#57606a" xml:space="preserve">green = you · blue = the skill (your agent runs it) · gray = files in ui-tour/ · purple = leaves your machine</text>
+
+<rect x="72" y="84" width="860" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="88" y="111" font-size="12" fill="#1f2328" xml:space="preserve"><tspan font-weight="600">Needs  </tspan><tspan fill="#57606a">a Playwright project (your QA/e2e repo, @playwright/test ≥ 1.45) · a test user on demo/stage · the front source (optional)</tspan></text>
+
+<!-- 1 setup -->
+<rect x="72" y="150" width="500" height="108" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="172" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">1 · Set up — once per Playwright project</text>
+<text x="88" y="191" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/ui-tour setup --app ../front</text>
+<text x="88" y="208" font-size="11.5" fill="#57606a" xml:space="preserve">copies the template to ui-tour/ and asks only what is missing:</text>
+<text x="88" y="225" font-size="11.5" fill="#57606a" xml:space="preserve">targets: demo/stage URL, or a local front (command + port)</text>
+<text x="88" y="242" font-size="11.5" fill="#57606a" xml:space="preserve">login: form · API · pasted cookie  ·  routes in the source → routes.json</text>
+<polyline points="572,204 604,204" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<rect x="604" y="150" width="328" height="118" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="172" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">ui-tour/ui-tour.config.json</text>
+<text x="618" y="191" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">targets   <tspan fill="#57606a">demo · stage · local</tspan></text>
+<text x="618" y="207" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">auth      <tspan fill="#57606a">form | api | cookie</tspan></text>
+<text x="618" y="223" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">viewports <tspan fill="#57606a">desktop 1440 · mobile 390</tspan></text>
+<text x="618" y="239" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">crawl     <tspan fill="#57606a">maxPages · exclude</tspan></text>
+<text x="618" y="255" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">figma     <tspan fill="#57606a">fileUrl · columns · scale</tspan></text>
+
+<polyline points="322,258 322,282" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 2 env -->
+<rect x="72" y="282" width="500" height="74" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="88" y="304" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">2 · You put the test user in ui-tour/.env</text>
+<text x="88" y="323" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">UI_TOUR_USER=…   UI_TOUR_PASSWORD=…</text>
+<text x="88" y="340" font-size="11.5" fill="#57606a" xml:space="preserve">never in the chat · ignored by git · only Playwright reads it</text>
+
+<rect x="604" y="290" width="328" height="136" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="312" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">What it never does</text>
+<text x="618" y="334" font-size="11" fill="#57606a" xml:space="preserve">clicks, types or submits — besides the login form</text>
+<text x="618" y="352" font-size="11" fill="#57606a" xml:space="preserve">follows logout, delete or download links</text>
+<text x="618" y="370" font-size="11" fill="#57606a" xml:space="preserve">prints or asks for passwords, cookies, tokens</text>
+<text x="618" y="388" font-size="11" fill="#57606a" xml:space="preserve">sends screenshots anywhere before your yes</text>
+<text x="618" y="406" font-size="11" fill="#57606a" xml:space="preserve">commits, pushes or installs packages</text>
+
+<polyline points="322,356 322,380" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 3 login check -->
+<rect x="72" y="380" width="500" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="402" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">3 · Login check</text>
+<text x="88" y="421" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">npx playwright test -c ui-tour --project=setup</text>
+<text x="88" y="438" font-size="11.5" fill="#57606a" xml:space="preserve">session saved in ui-tour/.auth/ · a failure names the step, never a value</text>
+<polyline points="72,417 52,417 52,204 72,204" fill="none" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<text x="44" y="310" font-size="11" fill="#cf222e" xml:space="preserve" text-anchor="middle" transform="rotate(-90 44 310)">fails → fix the config</text>
+
+<polyline points="322,454 322,478" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 4 discover -->
+<rect x="72" y="478" width="500" height="92" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="500" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">4 · Discover the screens</text>
+<text x="88" y="519" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/ui-tour discover</text>
+<text x="88" y="536" font-size="11.5" fill="#57606a" xml:space="preserve">logs in, follows &lt;a href&gt; links only, one page per route pattern</text>
+<text x="88" y="553" font-size="11.5" fill="#57606a" xml:space="preserve">/users/1 and /users/2 are both /users/:id: a list of 500 rows costs one visit</text>
+<polyline points="572,524 604,524" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<rect x="604" y="478" width="328" height="92" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="500" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">ui-tour/</text>
+<text x="618" y="521" font-size="11" fill="#57606a" xml:space="preserve"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">screens.json</tspan>  one entry per screen (commit it)</text>
+<text x="618" y="539" font-size="11" fill="#57606a" xml:space="preserve"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">out/navigation.json</tspan>  menu + screen links</text>
+<text x="618" y="557" font-size="11" fill="#57606a" xml:space="preserve"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">out/discover.md</tspan>  new · needs param · to login</text>
+
+<polyline points="322,570 322,594" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 5 review -->
+<rect x="72" y="594" width="500" height="72" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="88" y="616" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">5 · You review screens.json</text>
+<text x="88" y="635" font-size="11.5" fill="#57606a" xml:space="preserve">names · a real URL for “needs param” · skip: true for what to leave out</text>
+<text x="88" y="652" font-size="11.5" fill="#57606a" xml:space="preserve">your edits survive the next discover</text>
+<polyline points="72,630 52,630 52,524 72,524" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<text x="44" y="577" font-size="11" fill="#57606a" xml:space="preserve" text-anchor="middle" transform="rotate(-90 44 577)">app changed</text>
+
+<polyline points="322,666 322,692" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 6 capture -->
+<rect x="72" y="692" width="500" height="106" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="714" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">6 · Capture</text>
+<text x="88" y="733" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/ui-tour capture   --target stage · --only users,reports</text>
+<text x="88" y="750" font-size="11.5" fill="#57606a" xml:space="preserve">one screenshot per screen × viewport, logged in, after the spinners go</text>
+<text x="88" y="767" font-size="11.5" fill="#57606a" xml:space="preserve">flags: redirect to login · HTTP and JS errors · failed requests</text>
+<text x="88" y="784" font-size="11.5" fill="#57606a" xml:space="preserve">endless loading · and lists the API calls of each screen</text>
+<polyline points="572,746 604,746" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<rect x="604" y="692" width="328" height="110" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="714" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">ui-tour/out/runs/&lt;run&gt;/</text>
+<text x="618" y="735" font-size="11" fill="#57606a" xml:space="preserve"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">index.html</tspan>  gallery: groups, filters, lightbox</text>
+<text x="618" y="753" font-size="11" fill="#57606a" xml:space="preserve"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">summary.md</tspan>  problems · screens · API calls</text>
+<text x="618" y="771" font-size="11" fill="#57606a" xml:space="preserve"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">shots/</tspan>  &lt;screen&gt;@&lt;viewport&gt;.png</text>
+<text x="618" y="789" font-size="11" fill="#57606a" xml:space="preserve"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">results/</tspan>  what each page did (JSON)</text>
+
+<polyline points="322,798 322,824" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 7 gallery -->
+<rect x="72" y="824" width="500" height="56" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="88" y="846" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">7 · You open the gallery</text>
+<text x="88" y="865" font-size="11.5" fill="#57606a" xml:space="preserve">filter “with problems” · ← → between screens · ready to present</text>
+
+<polyline points="322,880 322,904" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 8 figma package -->
+<rect x="72" y="904" width="500" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="926" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">8 · Package the run for Figma</text>
+<text x="88" y="945" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/ui-tour figma</text>
+<text x="88" y="962" font-size="11.5" fill="#57606a" xml:space="preserve">figma.cjs packs it · shows file, page, images and size · sends nothing</text>
+
+<polyline points="322,978 322,1000" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polygon points="322,1000 397,1030 322,1060 247,1030" fill="#ffffff" stroke="#afb8c1" stroke-width="1.5"/>
+<text x="322" y="1034" font-size="12" fill="#1f2328" xml:space="preserve" text-anchor="middle" font-weight="600">you approve?</text>
+<polyline points="397,1030 604,1030" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="500" y="1023" font-size="11" fill="#cf222e" xml:space="preserve" text-anchor="middle">no</text>
+<rect x="604" y="1006" width="328" height="48" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="1026" font-size="12" fill="#1f2328" xml:space="preserve" font-weight="600">nothing leaves your machine</text>
+<text x="618" y="1043" font-size="11" fill="#57606a" xml:space="preserve">the run stays in ui-tour/out/ · send it later</text>
+<polyline points="322,1060 322,1084" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="332" y="1077" font-size="11" fill="#1a7f37" xml:space="preserve">yes</text>
+
+<!-- 9 figma page -->
+<rect x="72" y="1084" width="500" height="128" rx="6" fill="#fbefff" stroke="#c297ff"/>
+<text x="88" y="1106" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">9 · A Figma page to present the screens</text>
+<text x="88" y="1125" font-size="12" fill="#8250df" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">use_figma → upload_assets → use_figma</text>
+<text x="88" y="1142" font-size="11.5" fill="#57606a" xml:space="preserve">one page per run: summary card · one section per route group</text>
+<text x="88" y="1159" font-size="11.5" fill="#57606a" xml:space="preserve">a card per screen: screenshot per viewport · route · problems</text>
+<text x="88" y="1176" font-size="11.5" fill="#57606a" xml:space="preserve">“leads to” chips are prototype links between screens</text>
+<text x="88" y="1193" font-size="11.5" fill="#57606a" xml:space="preserve">no comments (the MCP can’t write them) · sent.json records it</text>
+<polyline points="572,1148 604,1148" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="604" y="1084" width="328" height="128" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="1106" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">Figma MCP (remote)</text>
+<text x="618" y="1127" font-size="11" fill="#57606a" xml:space="preserve">mcp.figma.com/mcp connected and signed in</text>
+<text x="618" y="1145" font-size="11" fill="#57606a" xml:space="preserve">edit access to the Figma Design file</text>
+<text x="618" y="1163" font-size="11" fill="#57606a" xml:space="preserve">file: figma.fileUrl, or a new one in drafts</text>
+<text x="618" y="1181" font-size="11" fill="#57606a" xml:space="preserve">images up to 10 MB · 60 per upload call</text>
+<text x="618" y="1199" font-size="11" fill="#57606a" xml:space="preserve">editable layers: generate_figma_design</text>
+
+<rect x="72" y="1236" width="860" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="88" y="1258" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">Runs without the skill too</text>
+<text x="88" y="1278" font-size="11" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">npx playwright test -c ui-tour --project=setup | discover | 'capture-*'   ·   node ui-tour/figma.cjs</text>
+</svg>

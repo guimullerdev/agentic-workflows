@@ -1,0 +1,67 @@
+{
+  "name": "XPTO",
+  "targets": {
+    "demo": {
+      "baseURL": "https://demo.example.com"
+    },
+    "stage": {
+      "baseURL": "https://stage.example.com"
+    }
+  },
+  "defaultTarget": "demo",
+  "auth": {
+    "mode": "form",
+    "loginPath": "/login",
+    "user": "input[type=email]",
+    "password": "input[type=password]",
+    "submit": "button[type=submit]",
+    "cookieName": "",
+    "check": "/"
+  },
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    }
+  ],
+  "crawl": {
+    "start": [
+      "/"
+    ],
+    "maxPages": 80,
+    "maxDepth": 4,
+    "perPattern": 1,
+    "include": [],
+    "exclude": []
+  },
+  "ready": {
+    "networkIdleMs": 8000,
+    "selector": null,
+    "hidden": [
+      "[aria-busy='true']"
+    ],
+    "hiddenTimeoutMs": 15000,
+    "settleMs": 500,
+    "timeoutMs": 30000
+  },
+  "mask": [],
+  "fullPage": true,
+  "freezeTime": null,
+  "workers": 2,
+  "keepRuns": 5,
+  "lang": "en",
+  "maxShotHeight": 4096,
+  "figma": {
+    "fileUrl": "",
+    "columns": 3,
+    "scale": 0.5,
+    "screensPerScript": 12
+  }
+}
