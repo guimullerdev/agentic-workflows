@@ -1,0 +1,14 @@
+// Keeps the host project's TypeScript settings away from the tour files (editor and Playwright).
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "allowJs": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["*.ts", "*.d.cts"]
+}
