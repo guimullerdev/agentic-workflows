@@ -32,6 +32,15 @@ This file is excluded because it has to quote the Portuguese words it documents.
 | `docs/PLAN.md:69`, `:73` | `PLANO.md` | Phase 5 scope and risk: the fallback that was removed. |
 | `docs/PLAN.md:78`, `:82` | `PLANO.md` | Open questions 1 and 5: the legacy name under discussion. |
 
+### Language detection in `repo-consistency`
+
+The collector tells Portuguese commit messages and PR bodies from English ones, so it has to list Portuguese words and accented letters.
+
+| Location | Pattern | Why |
+| --- | --- | --- |
+| `skills/repo-consistency/scripts/collect.cjs:~117` | `arquivo arquivos` (in `PT_WORDS`) | Word list that scores a message as Portuguese. |
+| `skills/repo-consistency/scripts/collect.cjs:~442` | `[ãõçáéíóúâêô]` | Accented letters that score a message as Portuguese. |
+
 ## Not Portuguese
 
 Accented characters in proper names, quotations or symbols that are not Portuguese text are fine. At the time of writing none of these produce hits. If one appears (for example an author name such as "Müller"), add it here with its location.

@@ -108,6 +108,27 @@ package (images, layout code, upload batches) and the skill sends it with `use_f
 The folder runs without the skill too: `cd ui-tour && npm run capture`.
 Config fields: [`config.md`](skills/ui-tour/reference/config.md). Flow: [docs/ui-tour-flow.svg](docs/ui-tour-flow.svg).
 
+**Same conventions across repos:** open a session anywhere (the folder that holds the repos is
+handy) and pass two or more repos, as paths or git URLs:
+
+```text
+/repo-consistency ../front-a ../front-b ../front-c
+/repo-consistency ../front-a ../front-b --internal acme.com.br,acme.com   # company domains, when the guess is wrong
+/repo-consistency ../front-a ../front-b --exclude 'reports,*.generated.ts'
+```
+
+`scripts/collect.cjs` reads each repo (tracked files, `git log`, refs and, with `gh`, the last merged
+PRs) and writes a side-by-side matrix to `.repo-consistency/matrix.md`: links (company and external
+sites opening in the same or a new tab, `rel`, router link vs `<a>`), HTML (`alt`, button `type`),
+colors (hex case and length, literals vs tokens, near-duplicate brand colors), file and folder names,
+folder vocabulary (utils vs helpers), tests and styling layout, observed formatting, commits, branches,
+merge strategy, PR titles and bodies, and tooling. The skill opens the examples behind each
+divergence, picks the standard (safety, then your words, then a rule a repo wrote down, then the
+majority; otherwise it asks) and writes `.repo-consistency/report.md` with the fix per repo. It changes
+nothing; configs, templates and fixes come after your yes. What each row means:
+[`dimensions.md`](skills/repo-consistency/reference/dimensions.md). Flow:
+[docs/repo-consistency-flow.svg](docs/repo-consistency-flow.svg).
+
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
 you are in and what the next command is. Run each stage in a new session so you don't carry over context.
 
@@ -202,6 +223,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
   frontend-audit/        # brief before / check after a front-end task, for any agent; architecture map; UI gaps
   ui-tour/               # logs into the app, maps the routes, screenshots every screen per viewport + gallery + Figma page
+  repo-consistency/      # compares 2+ repos: links, HTML, colors, naming, commits, branches, PRs, tooling → report with the standard to adopt
 agents/                  # subagents (installable in ~/.claude/agents)
   phase-planner.md       # opus*  — breaks a phase into tasks + assigns model/effort
   implementer-fast.md    # haiku  — mechanical tasks
@@ -213,6 +235,7 @@ templates/review-rules/  # PR rules per stack: nestjs.md, spring.md, react.md
 docs/flow.svg           # flow diagram (used above)
 docs/frontend-audit-flow.svg  # how an agent uses frontend-audit (brief → implement → check → PR)
 docs/ui-tour-flow.svg   # how to use ui-tour (setup → discover → capture → figma)
+docs/repo-consistency-flow.svg  # how repo-consistency works (repos → collect → check → standard → report → your yes)
 docs/best-practices/     # guides: skills, subagents, worktrees, model selection, workflows
 notes/                   # project evaluations (e.g. notebook-monitor)
 scripts/install.sh       # symlinks skills/agents into ~/.claude
