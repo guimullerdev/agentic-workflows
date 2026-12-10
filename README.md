@@ -64,6 +64,30 @@ With `ticket`, an epic becomes one PR per child issue, and any other type (story
 becomes a single PR with its subtasks inside, one commit per task. Fields, placeholders and
 defaults: [`git-conventions.md`](skills/pr-create/reference/git-conventions.md).
 
+**Cleaning up after sessions:** sessions pile up in the desktop app and worktrees outlive their
+tasks. `/housekeeping` takes care of both and changes nothing without your yes:
+
+```text
+/housekeeping                  # overview: git state here, sessions not yet in the history, hook status
+/housekeeping git              # what it would do in this repo; add --apply to do it, --all ~/code for every repo
+/housekeeping history          # one entry per finished session in ~/Documents/claude-history/<project>.md
+/housekeeping archive          # history first, then archives the sessions that are done (merged/closed PR or 7 days idle)
+/housekeeping hook install     # on every new session: fetch, fast-forward develop, tidy worktrees
+```
+
+The hook (`scripts/git-tidy.sh --hook`) runs only when a session starts, not on resume. It
+fast-forwards the base branch (`develop`, else the default). It moves the main checkout there only
+when the current branch is merged, squash-merged or deleted on origin, the tree is clean and no other
+Claude session has that folder open. It removes linked worktrees that are clean, idle and unused.
+It never stashes, resets, deletes a branch or pushes, it logs to `.git/housekeeping.log`, and
+`git config housekeeping.enabled false` turns it off per repo. Archiving uses the app's own reversible
+archive, and a session is archived only after its history entry is written.
+
+**No hooks at work?** The hook only triggers the script; nothing else depends on it. Run
+`/housekeeping git --apply` at the start of a session, or the script yourself with an alias
+(`alias gtidy='bash ~/.claude/skills/housekeeping/scripts/git-tidy.sh'`, then `gtidy --apply`).
+History and archive never use hooks. Other options are in the skill's `hook` section.
+
 **Legacy React 16 → 17:** in the app's repository, run `/react-17-migration` (best on Sonnet, in
 Auto permission mode). It works in a detached worktree at the tip of `origin/develop` and never
 commits. It records a baseline (install, lint, tests, build), inventories the dependencies and
@@ -218,6 +242,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   run-phase/             # runs phase(s) of a plan, choosing model and effort per task
   pr-create/             # opens a standardized PR (branch, conventional commits, description)
   pr-review/             # reviews a PR against the project's standards
+  housekeeping/          # session history + archive in the app; worktree cleanup, up-to-date develop (SessionStart hook)
   frontend-component/    # creates a React component with a test, a11y and standards
   project-skill-bootstrap/  # generates CLAUDE.md, review-rules.md and a project's own skills
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
