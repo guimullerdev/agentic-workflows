@@ -8,7 +8,7 @@ const all = tour.screens();
 
 if (!all) {
   test('screens.json', () => {
-    throw new Error('ui-tour: screens.json is missing. Run: npx playwright test -c ui-tour --project=discover');
+    throw new Error('ui-tour: screens.json is missing. Run: npm run discover');
   });
 } else {
   all.forEach((s: any, order: number) => {

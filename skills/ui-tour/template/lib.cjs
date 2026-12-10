@@ -224,7 +224,21 @@ function screens() {
 }
 
 // Existing entries stay as they are (your edits win); new patterns are appended.
+// Route hints from routes.json: a heading a unit test looks for, else the page component's name.
+function humanize(component) {
+  const base = String(component).split('.').pop().replace(/(Page|Screen|View|Container|Route)$/, '') || String(component);
+  return base.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(' ').map(function (w, i) { return i ? w.toLowerCase() : w; }).join(' ');
+}
+
 function mergeScreens(existing, visited, statics, hashMode, lost) {
+  const hints = {};
+  (statics || []).forEach(function (r) { hints[r.path] = r; });
+  function nameHint(pattern) {
+    const r = hints[pattern];
+    if (!r) return '';
+    if (r.headings && r.headings.length) return r.headings[0];
+    return r.component ? humanize(r.component) : '';
+  }
   const out = (existing || []).map(function (s) { return Object.assign({}, s); });
   const byPattern = {};
   const ids = {};
@@ -233,38 +247,56 @@ function mergeScreens(existing, visited, statics, hashMode, lost) {
   const added = [];
   const staticOnly = [];
   const needsParam = [];
+  const fromTests = [];
   const seen = {};
   visited.forEach(function (v) {
     seen[v.pattern] = true;
     if (byPattern[v.pattern]) return;
-    const s = { id: uniqueId(slug(v.pattern)), name: v.heading || '', path: v.path, pattern: v.pattern, source: 'crawl', skip: false, note: '' };
+    const s = { id: uniqueId(slug(v.pattern)), name: v.heading || nameHint(v.pattern), path: v.path, pattern: v.pattern, source: 'crawl', skip: false, note: '' };
     out.push(s); byPattern[v.pattern] = s; added.push(s);
   });
   // Linked, but ended on the login page: captured too, so the gallery shows it.
   (lost || []).forEach(function (l) {
     seen[l.pattern] = true;
     if (byPattern[l.pattern]) return;
-    const s = { id: uniqueId(slug(l.pattern)), name: '', path: l.path, pattern: l.pattern, source: 'crawl', skip: false,
+    const s = { id: uniqueId(slug(l.pattern)), name: nameHint(l.pattern), path: l.path, pattern: l.pattern, source: 'crawl', skip: false,
       note: 'redirected to ' + l.display + ' during discover (no permission for the test user?)' };
     out.push(s); byPattern[l.pattern] = s; added.push(s);
   });
   (statics || []).forEach(function (r) {
-    if (r.relative || byPattern[r.path]) return;
+    if (r.relative) return;
+    const prev = byPattern[r.path];
+    if (prev) {
+      // A needs-param entry nobody has filled yet takes a URL from the unit tests.
+      const e = r.examples && r.examples[0];
+      if (e && prev.source === 'static' && !prev.path && /^needs param/.test(prev.note || '')) {
+        prev.path = hashMode ? '/#' + e.path : e.path;
+        prev.skip = false;
+        prev.note = 'path from a unit test (' + e.at + '): its data may not exist on this target';
+        fromTests.push(prev);
+      }
+      return;
+    }
     if (!literalCount(r.path) && r.path !== '/') return;
     const params = hasParams(r.path);
     const excl = !params && excluded(r.path);
     const login = isLoginRoute(r.path);
-    const note = params ? 'needs param: put a real URL in path, then skip: false'
-      : login ? 'login page (the tour runs logged in)'
-        : excl ? 'excluded by crawl.exclude'
-          : 'in the source, not linked from any page the crawl reached';
-    const s = { id: uniqueId(slug(r.path)), name: '', path: params ? '' : (hashMode ? '/#' + r.path : r.path), pattern: r.path,
-      source: 'static', skip: params || excl || login, note: note, at: r.at };
+    // A URL a unit test renders the screen at fills the params; its ids are test data.
+    const ex = params && r.examples && r.examples[0];
+    const note = ex ? 'path from a unit test (' + ex.at + '): its data may not exist on this target'
+      : params ? 'needs param: put a real URL in path, then skip: false'
+        : login ? 'login page (the tour runs logged in)'
+          : excl ? 'excluded by crawl.exclude'
+            : r.kind === 'test' ? 'only in a unit test or story, not linked from any page the crawl reached'
+              : 'in the source, not linked from any page the crawl reached';
+    const p = ex ? ex.path : params ? '' : r.path;
+    const s = { id: uniqueId(slug(r.path)), name: nameHint(r.path), path: p && hashMode ? '/#' + p : p, pattern: r.path,
+      source: r.kind === 'test' ? 'test' : 'static', skip: (params && !ex) || excl || login, note: note, at: r.at };
     out.push(s); byPattern[r.path] = s;
-    if (params) needsParam.push(s); else staticOnly.push(s);
+    if (ex) fromTests.push(s); else if (params) needsParam.push(s); else staticOnly.push(s);
   });
   const unseen = out.filter(function (s) { return s.source === 'crawl' && !seen[s.pattern]; });
-  return { screens: out, added: added, staticOnly: staticOnly, needsParam: needsParam, unseen: unseen };
+  return { screens: out, added: added, staticOnly: staticOnly, needsParam: needsParam, fromTests: fromTests, unseen: unseen };
 }
 
 function discoverReport(d) {
@@ -274,12 +306,15 @@ function discoverReport(d) {
     c.target.baseURL + ' · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' · ' + d.visited.length +
     ' pages visited · ' + d.statics.length + ' static routes (routes.json)', ''];
   L.push('Screens in screens.json: ' + m.screens.length + ' (to capture ' + m.screens.filter(function (s) { return !s.skip && s.path; }).length +
-    ') · new ' + m.added.length + ' · static only ' + m.staticOnly.length + ' · needs param ' + m.needsParam.length +
+    ') · new ' + m.added.length + ' · static only ' + m.staticOnly.length + ' · path from a unit test ' + (m.fromTests || []).length +
+    ' · needs param ' + m.needsParam.length +
     ' · not seen this run ' + m.unseen.length, '');
   section('Redirected to login or out of the app (no permission, or the session expired)', d.lost, function (x) {
     return '`' + x.path + '` → ' + x.display + (x.from ? ' · linked from `' + x.from + '`' : '');
   });
   section('New screens', m.added, function (s) { return '`' + s.pattern + '` — ' + (s.name || s.note || 'no heading') + ' — `' + s.path + '`'; });
+  section('Path from a unit test (test data: check the screen exists on this target, else put a real URL)', m.fromTests,
+    function (s) { return '`' + s.pattern + '` → `' + s.path + '` — ' + s.note.replace(/^path from a unit test \((.*?)\).*$/, '$1'); });
   section('Needs param (fill path, then skip: false)', m.needsParam, function (s) { return '`' + s.pattern + '` — ' + s.at; });
   section('Static only (in the source, not reached by links)', m.staticOnly, function (s) { return '`' + s.pattern + '` — ' + s.note + ' — ' + s.at; });
   section('Not seen this run (kept)', m.unseen, function (s) { return '`' + s.pattern + '` (' + s.id + ')'; });

@@ -5,15 +5,15 @@
 <text x="28" y="62" font-size="12.5" fill="#57606a" xml:space="preserve">green = you · blue = the skill (your agent runs it) · gray = files in ui-tour/ · purple = leaves your machine</text>
 
 <rect x="72" y="84" width="860" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
-<text x="88" y="111" font-size="12" fill="#1f2328" xml:space="preserve"><tspan font-weight="600">Needs  </tspan><tspan fill="#57606a">a Playwright project (your QA/e2e repo, @playwright/test ≥ 1.45) · a test user on demo/stage · the front source (optional)</tspan></text>
+<text x="88" y="111" font-size="12" fill="#1f2328" xml:space="preserve"><tspan font-weight="600">Needs  </tspan><tspan fill="#57606a">the front-end repo (open the session at its root) · Node 18 or newer · a test user on demo/stage</tspan></text>
 
 <!-- 1 setup -->
 <rect x="72" y="150" width="500" height="108" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-<text x="88" y="172" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">1 · Set up — once per Playwright project</text>
-<text x="88" y="191" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/ui-tour setup --app ../front</text>
-<text x="88" y="208" font-size="11.5" fill="#57606a" xml:space="preserve">copies the template to ui-tour/ and asks only what is missing:</text>
-<text x="88" y="225" font-size="11.5" fill="#57606a" xml:space="preserve">targets: demo/stage URL, or a local front (command + port)</text>
-<text x="88" y="242" font-size="11.5" fill="#57606a" xml:space="preserve">login: form · API · pasted cookie  ·  routes in the source → routes.json</text>
+<text x="88" y="172" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">1 · Set up — once, from the front-end repo</text>
+<text x="88" y="191" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/ui-tour setup</text>
+<text x="88" y="208" font-size="11.5" fill="#57606a" xml:space="preserve">reads the routes and unit tests · creates ui-tour/, its own Playwright project</text>
+<text x="88" y="225" font-size="11.5" fill="#57606a" xml:space="preserve">targets: demo/stage URL, or the local dev server it found · login: form, API, cookie</text>
+<text x="88" y="242" font-size="11.5" fill="#57606a" xml:space="preserve">npm install only in ui-tour/ (your yes) · says if tsconfig, ESLint, git see it</text>
 <polyline points="572,204 604,204" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
 <rect x="604" y="150" width="328" height="118" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="618" y="172" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">ui-tour/ui-tour.config.json</text>
@@ -37,14 +37,14 @@
 <text x="618" y="352" font-size="11" fill="#57606a" xml:space="preserve">follows logout, delete or download links</text>
 <text x="618" y="370" font-size="11" fill="#57606a" xml:space="preserve">prints or asks for passwords, cookies, tokens</text>
 <text x="618" y="388" font-size="11" fill="#57606a" xml:space="preserve">sends screenshots anywhere before your yes</text>
-<text x="618" y="406" font-size="11" fill="#57606a" xml:space="preserve">commits, pushes or installs packages</text>
+<text x="618" y="406" font-size="11" fill="#57606a" xml:space="preserve">edits the front’s files, commits or pushes</text>
 
 <polyline points="322,356 322,380" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
 
 <!-- 3 login check -->
 <rect x="72" y="380" width="500" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
 <text x="88" y="402" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">3 · Login check</text>
-<text x="88" y="421" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">npx playwright test -c ui-tour --project=setup</text>
+<text x="88" y="421" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cd ui-tour &amp;&amp; npm run login</text>
 <text x="88" y="438" font-size="11.5" fill="#57606a" xml:space="preserve">session saved in ui-tour/.auth/ · a failure names the step, never a value</text>
 <polyline points="72,417 52,417 52,204 72,204" fill="none" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
 <text x="44" y="310" font-size="11" fill="#cf222e" xml:space="preserve" text-anchor="middle" transform="rotate(-90 44 310)">fails → fix the config</text>
@@ -136,5 +136,5 @@
 
 <rect x="72" y="1236" width="860" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
 <text x="88" y="1258" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">Runs without the skill too</text>
-<text x="88" y="1278" font-size="11" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">npx playwright test -c ui-tour --project=setup | discover | 'capture-*'   ·   node ui-tour/figma.cjs</text>
+<text x="88" y="1278" font-size="11" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cd ui-tour &amp;&amp; npm run login | discover | capture | figma</text>
 </svg>
