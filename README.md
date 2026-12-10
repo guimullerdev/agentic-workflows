@@ -64,6 +64,30 @@ With `ticket`, an epic becomes one PR per child issue, and any other type (story
 becomes a single PR with its subtasks inside, one commit per task. Fields, placeholders and
 defaults: [`git-conventions.md`](skills/pr-create/reference/git-conventions.md).
 
+**Cleaning up after sessions:** sessions pile up in the desktop app and worktrees outlive their
+tasks. `/housekeeping` takes care of both and changes nothing without your yes:
+
+```text
+/housekeeping                  # overview: git state here, sessions not yet in the history, hook status
+/housekeeping git              # what it would do in this repo; add --apply to do it, --all ~/code for every repo
+/housekeeping history          # one entry per finished session in ~/Documents/claude-history/<project>.md
+/housekeeping archive          # history first, then archives the sessions that are done (merged/closed PR or 7 days idle)
+/housekeeping hook install     # on every new session: fetch, fast-forward develop, tidy worktrees
+```
+
+The hook (`scripts/git-tidy.sh --hook`) runs only when a session starts, not on resume. It
+fast-forwards the base branch (`develop`, else the default). It moves the main checkout there only
+when the current branch is merged, squash-merged or deleted on origin, the tree is clean and no other
+Claude session has that folder open. It removes linked worktrees that are clean, idle and unused.
+It never stashes, resets, deletes a branch or pushes, it logs to `.git/housekeeping.log`, and
+`git config housekeeping.enabled false` turns it off per repo. Archiving uses the app's own reversible
+archive, and a session is archived only after its history entry is written.
+
+**No hooks at work?** The hook only triggers the script; nothing else depends on it. Run
+`/housekeeping git --apply` at the start of a session, or the script yourself with an alias
+(`alias gtidy='bash ~/.claude/skills/housekeeping/scripts/git-tidy.sh'`, then `gtidy --apply`).
+History and archive never use hooks. Other options are in the skill's `hook` section.
+
 **Legacy React 16 → 17:** in the app's repository, run `/react-17-migration` (best on Sonnet, in
 Auto permission mode). It works in a detached worktree at the tip of `origin/develop` and never
 commits. It records a baseline (install, lint, tests, build), inventories the dependencies and
@@ -88,10 +112,13 @@ human can also run `/frontend-audit map --write` (writes `docs/frontend-architec
 (is this repo, and this agent, ready for front-end work?). Flow: [docs/frontend-audit-flow.svg](docs/frontend-audit-flow.svg). In this kit, `phase-planner` also tags tasks `FE:`/`BE:` and `implementer`
 follows the map with `frontend-component` preloaded. On React 16 it points to `/react-17-migration`.
 
-**Screenshots of every screen:** in the repository of a Playwright (QA/e2e) project, run
-`/ui-tour setup --app <front source>`. It creates a self-contained `ui-tour/` folder there, asks for
-the targets (demo, stage, or a local dev server with its command and port) and the login (form, API
-or pasted cookie), and checks the login with the test user you put in `ui-tour/.env`. Then:
+**Screenshots of every screen:** open a session in the front-end repo and run `/ui-tour setup`. It
+reads the routes and the unit tests (URLs each screen is rendered at, headings, mocked API calls),
+creates `ui-tour/` at the repo root as its own Playwright project (own `package.json`; the front's
+dependencies, lockfile and test runner stay untouched; Playwright installed there after your yes),
+asks for the targets (demo, stage, or the local dev server it found) and the login (form, API or
+pasted cookie), and checks the login with the test user you put in `ui-tour/.env`. It also tells
+you whether the front's tsconfig, ESLint or git would see the folder. Then:
 
 ```text
 /ui-tour discover            # crawls the links logged in (never clicks) → ui-tour/screens.json (edit names, skip)
@@ -102,7 +129,7 @@ or pasted cookie), and checks the login with the test user you put in `ui-tour/.
 
 `figma` needs the remote Figma MCP connected and edit access to the file: `figma.cjs` builds the
 package (images, layout code, upload batches) and the skill sends it with `use_figma` and `upload_assets`.
-The folder runs without the skill too (`npx playwright test -c ui-tour --project='capture-*'`).
+The folder runs without the skill too: `cd ui-tour && npm run capture`.
 Config fields: [`config.md`](skills/ui-tour/reference/config.md). Flow: [docs/ui-tour-flow.svg](docs/ui-tour-flow.svg).
 
 **Same rules in every project's memory:** for rules you follow without a skill (commit format, branch
@@ -120,6 +147,27 @@ Each project gets a managed copy in `~/.claude/projects/<project>/memory/` and a
 same thing and replaces them, skips copies edited by hand, and backs up everything it touches in
 `~/.claude/memory-sync/`. Nothing is written to the repos. Rule fields (scope with
 `include`/`exclude`, `status: retired`): [`rule-format.md`](skills/memory-sync/reference/rule-format.md).
+
+**Same conventions across repos:** open a session anywhere (the folder that holds the repos is
+handy) and pass two or more repos, as paths or git URLs:
+
+```text
+/repo-consistency ../front-a ../front-b ../front-c
+/repo-consistency ../front-a ../front-b --internal acme.com.br,acme.com   # company domains, when the guess is wrong
+/repo-consistency ../front-a ../front-b --exclude 'reports,*.generated.ts'
+```
+
+`scripts/collect.cjs` reads each repo (tracked files, `git log`, refs and, with `gh`, the last merged
+PRs) and writes a side-by-side matrix to `.repo-consistency/matrix.md`: links (company and external
+sites opening in the same or a new tab, `rel`, router link vs `<a>`), HTML (`alt`, button `type`),
+colors (hex case and length, literals vs tokens, near-duplicate brand colors), file and folder names,
+folder vocabulary (utils vs helpers), tests and styling layout, observed formatting, commits, branches,
+merge strategy, PR titles and bodies, and tooling. The skill opens the examples behind each
+divergence, picks the standard (safety, then your words, then a rule a repo wrote down, then the
+majority; otherwise it asks) and writes `.repo-consistency/report.md` with the fix per repo. It changes
+nothing; configs, templates and fixes come after your yes. What each row means:
+[`dimensions.md`](skills/repo-consistency/reference/dimensions.md). Flow:
+[docs/repo-consistency-flow.svg](docs/repo-consistency-flow.svg).
 
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
 you are in and what the next command is. Run each stage in a new session so you don't carry over context.
@@ -210,12 +258,14 @@ skills/                  # global skills (installable in ~/.claude/skills)
   run-phase/             # runs phase(s) of a plan, choosing model and effort per task
   pr-create/             # opens a standardized PR (branch, conventional commits, description)
   pr-review/             # reviews a PR against the project's standards
+  housekeeping/          # session history + archive in the app; worktree cleanup, up-to-date develop (SessionStart hook)
   frontend-component/    # creates a React component with a test, a11y and standards
   project-skill-bootstrap/  # generates CLAUDE.md, review-rules.md and a project's own skills
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
   frontend-audit/        # brief before / check after a front-end task, for any agent; architecture map; UI gaps
   ui-tour/               # logs into the app, maps the routes, screenshots every screen per viewport + gallery + Figma page
   memory-sync/           # writes rules/ (commit, branch, attribution…) into the Claude memory of every project under a folder
+  repo-consistency/      # compares 2+ repos: links, HTML, colors, naming, commits, branches, PRs, tooling → report with the standard to adopt
 agents/                  # subagents (installable in ~/.claude/agents)
   phase-planner.md       # opus*  — breaks a phase into tasks + assigns model/effort
   implementer-fast.md    # haiku  — mechanical tasks
@@ -227,6 +277,7 @@ templates/review-rules/  # PR rules per stack: nestjs.md, spring.md, react.md
 docs/flow.svg           # flow diagram (used above)
 docs/frontend-audit-flow.svg  # how an agent uses frontend-audit (brief → implement → check → PR)
 docs/ui-tour-flow.svg   # how to use ui-tour (setup → discover → capture → figma)
+docs/repo-consistency-flow.svg  # how repo-consistency works (repos → collect → check → standard → report → your yes)
 docs/best-practices/     # guides: skills, subagents, worktrees, model selection, workflows
 notes/                   # project evaluations (e.g. notebook-monitor)
 scripts/install.sh       # symlinks skills/agents into ~/.claude

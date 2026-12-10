@@ -1,0 +1,15 @@
+{
+  "name": "ui-tour",
+  "private": true,
+  "description": "Screenshots of every screen, logged in, per viewport (ui-tour skill). Its own Playwright project: run the scripts from this folder.",
+  "scripts": {
+    "login": "playwright test --project=setup",
+    "discover": "playwright test --project=discover",
+    "capture": "playwright test --project=capture-*",
+    "figma": "node figma.cjs",
+    "gallery": "node gallery.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0"
+  }
+}

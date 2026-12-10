@@ -1,7 +1,9 @@
 # ui-tour.config.json
 
-Lives in `ui-tour/` next to the specs. Only `targets` and `auth` are required; everything else has a
-default. Secrets never go here: they go in `ui-tour/.env` (see the end).
+Lives in `ui-tour/` next to the specs. `ui-tour/` is its own Playwright project (own `package.json`,
+`node_modules`, `tsconfig.json`), normally at the root of the front-end repo; run `npm run …` inside
+it. Only `targets` and `auth` are required; everything else has a default. Secrets never go here:
+they go in `ui-tour/.env` (see the end).
 
 ```json
 {
@@ -11,7 +13,7 @@ default. Secrets never go here: they go in `ui-tour/.env` (see the end).
     "stage": { "baseURL": "https://stage.example.com" },
     "local": {
       "baseURL": "http://localhost:3000",
-      "webServer": { "command": "npm start", "cwd": "../../front", "url": "http://localhost:3000" }
+      "webServer": { "command": "npm run dev", "cwd": "..", "url": "http://localhost:3000" }
     }
   },
   "defaultTarget": "demo",
@@ -40,8 +42,9 @@ default. Secrets never go here: they go in `ui-tour/.env` (see the end).
 - Pick one with `UI_TOUR_TARGET=stage`, otherwise `defaultTarget`, otherwise the first.
   `UI_TOUR_BASE_URL` overrides the URL of the chosen target for one run.
 - `webServer` (optional) starts a local front before the run: `command`, `cwd` (relative to
-  `ui-tour/`), `url` or `port`, `timeoutMs` (180000), `reuseExistingServer` (true), `env`. Leave it out
-  for demo/stage: nothing is started.
+  `ui-tour/`: `..` is the front repo that hosts it), `url` or `port`, `timeoutMs` (180000),
+  `reuseExistingServer` (true), `env`. Leave it out for demo/stage: nothing is started.
+  `scripts/host-check.cjs` prints the line for the host's dev script and port.
 - Local front against a demo/stage back end: the session cookie must reach the API. That works when
   the dev server proxies the API (`proxy` in CRA, `server.proxy` in Vite) so the cookie is set on
   `localhost`. If the front calls the demo API directly, the cookie belongs to the demo domain: log in
@@ -87,6 +90,12 @@ touch and the mobile viewport meta; `scale` sets the device scale factor (defaul
   and the login page.
 - Route patterns come from `ui-tour/routes.json` (written by `scripts/routes.cjs` from the source)
   when it matches; otherwise numeric, UUID and long hex segments become `:id`.
+- `routes.json` also carries what the unit tests and stories say about each route: `component`
+  (the page in `element={<Users />}`), `examples` (URLs a test renders it at: `initialEntries`,
+  `{ route: '/x' }`, `history.push`), `headings` (`getByRole('heading', { name })`), `api` (calls the
+  test mocks: msw, axios-mock-adapter, fetch-mock, nock) and `tests` (the files). A test is linked to
+  a route by one of its URLs or by the page component it imports. A route with params the crawl did
+  not reach takes its first example as `path` (`source: static`, note "path from a unit test").
 - The crawl follows `<a href>` only. Screens opened by a button `onClick` show up from the static
   routes (`source: static`) or as a manual entry in `screens.json`.
 
@@ -133,8 +142,10 @@ Written by discover, edited by you. One entry per route pattern:
 ```
 
 - `id` names the files (`shots/users-id@desktop.png`) and the test (`--grep users-id`).
-- `source`: `crawl` (reached by a link), `static` (only in the source), or anything you like for
-  entries you add by hand.
+- `source`: `crawl` (reached by a link), `static` (only in the source), `test` (only in a unit test
+  or story), or anything you like for entries you add by hand.
+- `name`: the page heading seen by the crawl, else a heading the unit tests look for, else the page
+  component (`EditUserPage` → "Edit user"). Yours wins once set.
 - A re-run of discover keeps every existing entry as it is and only appends new patterns.
 
 ## ui-tour/.env (git-ignored)
@@ -152,8 +163,11 @@ Variables already set in the shell win over the file.
 ## Output
 ```
 ui-tour/
+  package.json                 its own Playwright project: npm run login | discover | capture | figma | gallery
+  tsconfig.json                keeps the host's TypeScript settings away from the tour files
+  node_modules/                Playwright for the tour only (git-ignored)
   .auth/<target>.json          session (git-ignored)
-  routes.json                  static routes (scripts/routes.cjs)
+  routes.json                  routes from the source and its unit tests (scripts/routes.cjs)
   screens.json                 screens to capture (commit it)
   out/discover.md              last crawl report
   out/navigation.json          menu (links in nav/header/aside or on most pages) and content links between screens
@@ -162,7 +176,7 @@ ui-tour/
   out/runs/<run>/summary.md    problems, screens table, API calls per screen
   out/runs/<run>/shots/*.png   <id>@<viewport>.png
   out/runs/<run>/results/*.json  one per screenshot: final URL, HTTP status, JS errors, failed and API calls
-  out/runs/<run>/figma/        node ui-tour/figma.cjs: package for the Figma MCP
+  out/runs/<run>/figma/        npm run figma: package for the Figma MCP
     images/                    "01 Dashboard - desktop.png", one per screen × viewport
     manifest.json              project, groups, screens (route, URL, problems, links), image sizes
     use_figma-N.js             layout code for use_figma (page, summary, sections, cards, empty image layers)
@@ -172,7 +186,7 @@ ui-tour/
     sent.json                  file, page and images once sent (written by the figma step)
 ```
 
-Rebuild a gallery by hand: `node ui-tour/gallery.cjs [ui-tour/out/runs/<run>]`.
+Rebuild a gallery by hand, inside `ui-tour/`: `npm run gallery` (latest run) or `node gallery.cjs out/runs/<run>`.
 
 If the host project type-checks or lints everything, exclude `ui-tour/` there (or keep
 `lib.d.cts`, which quiets `tsc` about the `.cjs` import).

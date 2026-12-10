@@ -1,7 +1,8 @@
-// ui-tour: run from the Playwright project root with an explicit project, e.g.
-//   npx playwright test -c ui-tour --project=setup        (login only)
-//   npx playwright test -c ui-tour --project=discover     (crawl → screens.json)
-//   npx playwright test -c ui-tour --project='capture-*'  (screenshots → out/runs/<run>/index.html)
+// ui-tour: its own Playwright project (own package.json). Run from this folder:
+//   npm run login       (= playwright test --project=setup: login only)
+//   npm run discover    (crawl → screens.json)
+//   npm run capture     (screenshots → out/runs/<run>/index.html)
+// Specs end in .tour.ts so the host's Jest/Vitest (*.spec.*, *.test.*) never pick them up.
 // Target: UI_TOUR_TARGET=stage (see ui-tour.config.json). Everything else lives in lib.cjs.
 import { defineConfig } from '@playwright/test';
 import tour from './lib.cjs';
@@ -35,13 +36,13 @@ export default defineConfig({
     { name: 'setup', testMatch: /auth\.setup\.ts$/ },
     {
       name: 'discover',
-      testMatch: /discover\.spec\.ts$/,
+      testMatch: /discover\.tour\.ts$/,
       dependencies: ['setup'],
       use: { storageState, viewport: { width: first.width, height: first.height } },
     },
     ...c.viewports.map((v: any) => ({
       name: 'capture-' + v.name,
-      testMatch: /capture\.spec\.ts$/,
+      testMatch: /capture\.tour\.ts$/,
       dependencies: ['setup'],
       use: {
         storageState,

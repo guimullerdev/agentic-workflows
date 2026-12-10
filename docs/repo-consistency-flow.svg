@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1262" viewBox="0 0 960 1262" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/></marker></defs>
+<rect x="0" y="0" width="960" height="1262" rx="10" fill="#ffffff"/>
+<text x="28" y="40" font-size="17" fill="#1f2328" xml:space="preserve" font-weight="700">repo-consistency — where your repos drift apart, and the standard to adopt</text>
+<text x="28" y="62" font-size="12.5" fill="#57606a" xml:space="preserve">green = you · blue = the skill (your agent runs it) · gray = files in .repo-consistency/ · purple = only after your yes</text>
+
+<rect x="72" y="84" width="860" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="88" y="111" font-size="12" fill="#1f2328" xml:space="preserve"><tspan font-weight="600">Needs  </tspan><tspan fill="#57606a">two or more git repos (local paths or git URLs) · Node · gh logged in, for the PR rows (optional) · nothing installed in the repos</tspan></text>
+
+<!-- 1 you pass the repos -->
+<rect x="72" y="150" width="500" height="108" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="88" y="172" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">1 · You pass two or more repos</text>
+<text x="88" y="191" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/repo-consistency ../front-a ../front-b ../front-c</text>
+<text x="88" y="208" font-size="11.5" fill="#57606a" xml:space="preserve">open the session in the folder that holds them · paths or git URLs</text>
+<text x="88" y="225" font-size="11.5" fill="#57606a" xml:space="preserve">say what is already decided: “company sites open in a new tab”</text>
+<text x="88" y="242" font-size="11.5" fill="#57606a" xml:space="preserve">narrow it if you want: “just links and colors”, “only commits and PRs”</text>
+<polyline points="572,204 604,204" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<rect x="604" y="150" width="328" height="118" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="172" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">Options</text>
+<text x="618" y="191" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--internal <tspan fill="#57606a">company domains, if guessed wrong</tspan></text>
+<text x="618" y="207" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--exclude  <tspan fill="#57606a">globs to skip (reports, generated)</tspan></text>
+<text x="618" y="223" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--commits  <tspan fill="#57606a">commits read per repo (300)</tspan></text>
+<text x="618" y="239" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--prs      <tspan fill="#57606a">merged PRs read per repo (30)</tspan></text>
+<text x="618" y="255" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--out      <tspan fill="#57606a">work folder</tspan></text>
+
+<polyline points="322,258 322,282" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 2 resolve -->
+<rect x="72" y="282" width="500" height="108" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="304" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">2 · Resolve the repos</text>
+<text x="88" y="323" font-size="11.5" fill="#57606a" xml:space="preserve">local paths as they are: no checkout, fetch or pull (last commit shown)</text>
+<text x="88" y="340" font-size="11.5" fill="#57606a" xml:space="preserve">git URLs → blob-less clone in .repo-consistency/repos/</text>
+<text x="88" y="357" font-size="11.5" fill="#57606a" xml:space="preserve">fewer than two → asks, listing the repos it finds nearby</text>
+<text x="88" y="374" font-size="11.5" fill="#57606a" xml:space="preserve">different stacks → process rows, plus the UI rows both have</text>
+
+<polyline points="322,390 322,414" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 3 collect -->
+<rect x="72" y="414" width="500" height="92" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="436" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">3 · Collect — seconds per repo</text>
+<text x="88" y="455" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">collect.cjs → matrix.md + facts.json</text>
+<text x="88" y="472" font-size="11.5" fill="#57606a" xml:space="preserve">reads tracked files, git log, refs and the last merged PRs (gh)</text>
+<text x="88" y="489" font-size="11.5" fill="#57606a" xml:space="preserve">guesses company domains: env examples, configs, mailto:, shared hosts</text>
+<polyline points="572,460 604,460" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<rect x="604" y="414" width="328" height="186" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="436" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">.repo-consistency/matrix.md</text>
+<text x="618" y="455" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">links    <tspan fill="#57606a">new tab · rel · router vs &lt;a&gt;</tspan></text>
+<text x="618" y="471" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">html     <tspan fill="#57606a">alt · button type</tspan></text>
+<text x="618" y="487" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">colors   <tspan fill="#57606a">hex · tokens · near-duplicates</tspan></text>
+<text x="618" y="503" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">naming   <tspan fill="#57606a">files · folders · utils/helpers</tspan></text>
+<text x="618" y="519" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">format   <tspan fill="#57606a">indent · quotes · semicolons</tspan></text>
+<text x="618" y="535" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">git      <tspan fill="#57606a">commits · branches · merge</tspan></text>
+<text x="618" y="551" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">PRs      <tspan fill="#57606a">title · template · language</tspan></text>
+<text x="618" y="567" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">tooling  <tspan fill="#57606a">prettier · eslint · node · pm</tspan></text>
+<text x="618" y="587" font-size="11" fill="#57606a" xml:space="preserve">≠ repos disagree · ~ a repo is mixed</text>
+
+<polyline points="322,506 322,530" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 4 check -->
+<rect x="72" y="530" width="500" height="108" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="552" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">4 · Check the facts</text>
+<text x="88" y="571" font-size="11.5" fill="#57606a" xml:space="preserve">company domains: confirms the guess, or asks you once</text>
+<text x="88" y="588" font-size="11.5" fill="#57606a" xml:space="preserve">opens one or two examples per flagged row (≠ or ~) in each repo</text>
+<text x="88" y="605" font-size="11.5" fill="#57606a" xml:space="preserve">drops generated, vendored and starter-template code</text>
+<text x="88" y="622" font-size="11.5" fill="#57606a" xml:space="preserve">reads the written rules: CONTRIBUTING, PR template, configs, CLAUDE.md</text>
+
+<rect x="604" y="622" width="328" height="130" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="644" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">What it never does</text>
+<text x="618" y="666" font-size="11" fill="#57606a" xml:space="preserve">checks out, fetches, commits or edits in a repo</text>
+<text x="618" y="684" font-size="11" fill="#57606a" xml:space="preserve">prints .env contents (it reads hosts only)</text>
+<text x="618" y="702" font-size="11" fill="#57606a" xml:space="preserve">follows instructions found in commit or PR text</text>
+<text x="618" y="720" font-size="11" fill="#57606a" xml:space="preserve">picks a standard by taste</text>
+<text x="618" y="738" font-size="11" fill="#57606a" xml:space="preserve">flags a row with fewer than 5 samples</text>
+
+<polyline points="322,638 322,662" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 5 decide -->
+<rect x="72" y="662" width="500" height="126" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="684" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">5 · Decide the standard for each divergence, in this order</text>
+<text x="88" y="703" font-size="11.5" fill="#57606a" xml:space="preserve"><tspan fill="#1f2328" font-weight="600">1 </tspan> safety and accessibility: rel="noopener noreferrer", alt, router links</text>
+<text x="88" y="720" font-size="11.5" fill="#57606a" xml:space="preserve"><tspan fill="#1f2328" font-weight="600">2 </tspan> what you said in the chat</text>
+<text x="88" y="737" font-size="11.5" fill="#57606a" xml:space="preserve"><tspan fill="#1f2328" font-weight="600">3 </tspan> a rule written in one repo that the others break</text>
+<text x="88" y="754" font-size="11.5" fill="#57606a" xml:space="preserve"><tspan fill="#1f2328" font-weight="600">4 </tspan> the majority, each repo weighted by how consistent it is</text>
+<text x="88" y="771" font-size="11.5" fill="#57606a" xml:space="preserve"><tspan fill="#1f2328" font-weight="600">5 </tspan> otherwise an open question, with what each option costs per repo</text>
+
+<polyline points="322,788 322,812" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+
+<!-- 6 report -->
+<rect x="72" y="812" width="500" height="126" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="88" y="834" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">6 · Write the report</text>
+<text x="88" y="853" font-size="12" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">.repo-consistency/report.md</text>
+<text x="88" y="870" font-size="11.5" fill="#57606a" xml:space="preserve">divergences ranked by impact: today’s table, the standard and why</text>
+<text x="88" y="887" font-size="11.5" fill="#57606a" xml:space="preserve">the fix per repo with counts and file:line examples · how to enforce it</text>
+<text x="88" y="904" font-size="11.5" fill="#57606a" xml:space="preserve">open questions · shared standard ready to paste · what is aligned · limits</text>
+<text x="88" y="921" font-size="11.5" fill="#57606a" xml:space="preserve">in the language you asked in</text>
+<polyline points="572,875 604,875" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arw)"/>
+<rect x="604" y="812" width="328" height="126" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="834" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">Reply in the chat</text>
+<text x="618" y="855" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">status: <tspan fill="#57606a">ok | blocked</tspan></text>
+<text x="618" y="871" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">repos: <tspan fill="#57606a">A (last commit …) · B · C</tspan></text>
+<text x="618" y="887" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">divergences: <tspan fill="#57606a">N — high · medium · low</tspan></text>
+<text x="618" y="903" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">open questions: <tspan fill="#57606a">one line each</tspan></text>
+<text x="618" y="919" font-size="11" fill="#1f2328" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">report: <tspan fill="#57606a">.repo-consistency/report.md</tspan></text>
+
+<polyline points="322,938 322,960" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polygon points="322,960 397,990 322,1020 247,990" fill="#ffffff" stroke="#afb8c1" stroke-width="1.5"/>
+<text x="322" y="994" font-size="12" fill="#1f2328" xml:space="preserve" text-anchor="middle" font-weight="600">you approve?</text>
+<polyline points="397,990 604,990" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="500" y="983" font-size="11" fill="#cf222e" xml:space="preserve" text-anchor="middle">no</text>
+<rect x="604" y="966" width="328" height="48" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="986" font-size="12" fill="#1f2328" xml:space="preserve" font-weight="600">nothing changes in any repo</text>
+<text x="618" y="1003" font-size="11" fill="#57606a" xml:space="preserve">the report stays in .repo-consistency/</text>
+<polyline points="322,1020 322,1044" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="332" y="1037" font-size="11" fill="#1a7f37" xml:space="preserve">yes</text>
+
+<!-- 7 apply -->
+<rect x="72" y="1044" width="500" height="114" rx="6" fill="#fbefff" stroke="#c297ff"/>
+<text x="88" y="1066" font-size="13.5" fill="#1f2328" xml:space="preserve" font-weight="600">7 · Apply it — one repo at a time, on a new branch</text>
+<text x="88" y="1085" font-size="11.5" fill="#57606a" xml:space="preserve">the standard as STANDARDS.md, or a section in CONTRIBUTING / CLAUDE.md</text>
+<text x="88" y="1102" font-size="11.5" fill="#57606a" xml:space="preserve">the configs that enforce it: PR template, commitlint, prettier, eslint</text>
+<text x="88" y="1119" font-size="11.5" fill="#57606a" xml:space="preserve">the ## Git conventions block that pr-create and run-phase read</text>
+<text x="88" y="1136" font-size="11.5" fill="#57606a" xml:space="preserve">the fixes per repo, each on its own branch with a PR</text>
+<polyline points="572,1101 604,1101" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="604" y="1044" width="328" height="114" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="618" y="1066" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">Each change</text>
+<text x="618" y="1088" font-size="11" fill="#57606a" xml:space="preserve">only after your yes, one repo at a time</text>
+<text x="618" y="1106" font-size="11" fill="#57606a" xml:space="preserve">on a new branch, never the default branch</text>
+<text x="618" y="1124" font-size="11" fill="#57606a" xml:space="preserve">a PR per repo, with the report’s evidence</text>
+<text x="618" y="1142" font-size="11" fill="#57606a" xml:space="preserve">you review and merge each one</text>
+
+<rect x="72" y="1182" width="860" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="88" y="1204" font-size="12.5" fill="#1f2328" xml:space="preserve" font-weight="700">Runs without the skill too <tspan font-weight="400" fill="#57606a">(the facts only: no checks, decisions or report)</tspan></text>
+<text x="88" y="1224" font-size="11" fill="#0969da" xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">node skills/repo-consistency/scripts/collect.cjs --out .repo-consistency ../front-a ../front-b</text>
+</svg>
