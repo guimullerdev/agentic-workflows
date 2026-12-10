@@ -48,7 +48,8 @@ It counts only the user's own work: commits whose author matches each repo's git
 `user.email` (`--author` adds other names or emails they commit under), and branch names from local
 and remote branches whose tip is theirs and from merge subjects (`Merge pull request #12 from
 owner/feat/x`), so deleted branches count too. Merges and long-lived branches (`main`, `develop`…)
-are left out. Default window: two years, the latest 400 commits per repo. The JSON keeps the 12
+are left out. The ` (#123)` GitHub appends to a squash-merged PR title is cut before measuring, and
+the report says how many commits had it. Default window: two years, the latest 400 commits per repo. The JSON keeps the 12
 latest subjects and 15 branch names of each repo for checks.
 
 Read the totals, then the per-repo table, and sort each finding against the active rules (read the
