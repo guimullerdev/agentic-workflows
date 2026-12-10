@@ -449,6 +449,7 @@ function printScan(s) {
 const CC_TYPES = ['feat', 'fix', 'chore', 'docs', 'refactor', 'test', 'style', 'perf', 'build', 'ci', 'revert'];
 const LONG_LIVED = new Set(['main', 'master', 'develop', 'development', 'dev', 'trunk', 'staging', 'stage', 'production', 'prod', 'qa', 'homolog', 'gh-pages', 'head']);
 const CC_RE = /^([A-Za-z]+)(\(([^)]*)\))?(!)?: (.*)$/; // type(scope)!: summary
+const SQUASH_RE = /(?:\s+\(#\d+\))+$/; // " (#123)" GitHub appends to a squash-merged PR title
 const TRAILER_RE = /^(co-authored-by|signed-off-by|reviewed-by|acked-by|tested-by|reported-by|helped-by|change-id|refs?|closes|fixes|resolves|see-also|issue|jira|cc):/i;
 const AI_LINE_RE = /generated (with|by) .*\b(claude|copilot|chatgpt|cursor|codex|gemini)\b|🤖/i;
 const AI_RE = new RegExp(`co-authored-by:.*\\b(claude|anthropic|copilot|cursor|chatgpt|openai|gemini|codeium|devin|aider)\\b|${AI_LINE_RE.source}`, 'i');
@@ -611,11 +612,14 @@ function commitStats(list) {
   const r = {
     n: list.length, conventional: 0, typeNotLower: 0, types: {}, scope: 0, breaking: 0, within: { 40: 0, 50: 0, 72: 0 },
     lowerStart: 0, upperStart: 0, period: 0, pastTense: 0, ing: 0, nonEnglish: 0, oneWord: 0, body: 0, ticket: 0,
-    emoji: 0, aiAttribution: 0, otherFirstWords: {},
+    emoji: 0, aiAttribution: 0, squashSuffix: 0, otherFirstWords: {},
   };
   const lens = [];
   for (const c of list) {
-    const s = c.subject.trim();
+    const raw = c.subject.trim();
+    // The user did not type the squash suffix: measure the subject without it.
+    const s = raw.replace(SQUASH_RE, '');
+    if (s !== raw) r.squashSuffix++;
     const len = chars(s);
     lens.push(len);
     for (const k of [40, 50, 72]) if (len <= k) r.within[k]++;
@@ -756,6 +760,7 @@ function printLearn(r) {
     out.push(`| Conventional Commits \`type(scope): summary\` | ${P(c.conventional, c.n)} · scope in ${P(c.scope, c.conventional)} of them · \`!\` ${c.breaking} · type not lowercase ${c.typeNotLower} |`);
     if (c.types.length) out.push(`| Types | ${c.types.map(([t, k]) => `${t} ${P(k, c.conventional)}`).join(', ')} |`);
     out.push(`| Line length in chars, prefix included | ${D(c.length)} |`);
+    if (c.squashSuffix) out.push(`| Squash-merge suffix \` (#123)\`, cut before measuring | ${c.squashSuffix} commit${c.squashSuffix === 1 ? '' : 's'} |`);
     out.push(`| Lines within 40 / 50 / 72 chars | ${P(w[40], c.n)} / ${P(w[50], c.n)} / ${P(w[72], c.n)} |`);
     out.push(`| Summary starts lowercase / uppercase | ${P(c.lowerStart, c.n)} / ${P(c.upperStart, c.n)} |`);
     out.push(`| Ends with a period | ${P(c.period, c.n)} |`);
