@@ -66,3 +66,4 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
 ## Other
 - **[scripts/install.sh](scripts/install.sh)**: creates symlinks of the skills and agents in `~/.claude`, or in `<project>/.claude` if you pass the path. It does not overwrite files that already exist and are not symlinks. It also links `model-selection.md` inside `run-phase`.
 - **[notes/notebook-monitor.md](notes/notebook-monitor.md)**: evaluation of the notebook-monitor project for adopting this flow. Lists what is already good and the gaps, for example the lack of a `CLAUDE.md`.
+- **[notes/sdlc-agent-frontend.md](notes/sdlc-agent-frontend.md)**: front-end support in a team SDLC agent (orchestrator with SWE, QA and reviewer subagents): why it delivers backend only, the role split, the edits to its definition and the runbook steps still to write.
