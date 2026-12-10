@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 // memory-sync: copies the rule files of this skill into the Claude auto memory of every project
-// under a folder. No dependencies. Commands: scan (read-only), apply, restore.
+// under a folder. No dependencies. Commands: learn (read-only, git history), scan (read-only),
+// apply, restore.
 
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 const HOME = os.homedir();
 const SKILL_DIR = path.resolve(__dirname, '..');
@@ -18,6 +20,7 @@ const NOTE =
   '/memory-sync again. A project-specific exception goes in its own memory that names this rule._';
 
 const USAGE = `usage:
+  node sync.cjs learn   --root <dir> [options] [--json <file>]   read-only: how commits and branches are written
   node sync.cjs scan    --root <dir> [options] [--json <file>]   read-only: what apply would do
   node sync.cjs apply   --root <dir> [options] [--plan <file>] [--force rule,…]
   node sync.cjs restore <run-id> [--any]                          undo an apply run
@@ -29,7 +32,13 @@ options:
   --depth <n>           folder levels under --root to look for projects (default: 2)
   --only <glob,…>       only projects whose path under --root matches
   --skip <glob,…>       leave these projects out
-  --state-dir <dir>     backups and run log (default: ~/.claude/memory-sync)`;
+  --state-dir <dir>     backups and run log (default: ~/.claude/memory-sync)
+
+learn only:
+  --since <span>        2y, 18m, 6w, 90d or YYYY-MM-DD (default: 2y)
+  --author <who,…>      other names or emails you commit under (default: each repo's git user.name/email)
+  --all-authors         count everyone's commits and branches, not only yours
+  --max-commits <n>     most recent commits read per repo (default: 400)`;
 
 // ---------- small helpers ----------
 
@@ -70,6 +79,10 @@ function parseArgs(argv) {
     plan: null,
     force: [],
     any: false,
+    since: '2y',
+    authors: [],
+    allAuthors: false,
+    maxCommits: 400,
   };
   const rest = argv.slice(1);
   for (let i = 0; i < rest.length; i++) {
@@ -91,6 +104,10 @@ function parseArgs(argv) {
       case '--plan': o.plan = path.resolve(expand(val())); break;
       case '--force': o.force = list(val()); break;
       case '--any': o.any = true; break;
+      case '--since': o.since = val(); break;
+      case '--author': o.authors = list(val()); break;
+      case '--all-authors': o.allAuthors = true; break;
+      case '--max-commits': o.maxCommits = Math.max(1, parseInt(val(), 10) || 1); break;
       case '-h': case '--help': console.log(USAGE); process.exit(0); break;
       default:
         if (a.startsWith('--')) die(`unknown option ${a}\n${USAGE}`);
@@ -424,6 +441,376 @@ function printScan(s) {
   console.log(out.join('\n'));
 }
 
+// ---------- learn ----------
+// Read-only: measures how commits and branch names are written in each repo's git history, so the
+// skill can propose rules backed by numbers. Runs only `git log`, `git for-each-ref`, `git config`
+// and `git symbolic-ref`; never writes to a repo.
+
+const CC_TYPES = ['feat', 'fix', 'chore', 'docs', 'refactor', 'test', 'style', 'perf', 'build', 'ci', 'revert'];
+const LONG_LIVED = new Set(['main', 'master', 'develop', 'development', 'dev', 'trunk', 'staging', 'stage', 'production', 'prod', 'qa', 'homolog', 'gh-pages', 'head']);
+const CC_RE = /^([A-Za-z]+)(\(([^)]*)\))?(!)?: (.*)$/; // type(scope)!: summary
+const TRAILER_RE = /^(co-authored-by|signed-off-by|reviewed-by|acked-by|tested-by|reported-by|helped-by|change-id|refs?|closes|fixes|resolves|see-also|issue|jira|cc):/i;
+const AI_LINE_RE = /generated (with|by) .*\b(claude|copilot|chatgpt|cursor|codex|gemini)\b|🤖/i;
+const AI_RE = new RegExp(`co-authored-by:.*\\b(claude|anthropic|copilot|cursor|chatgpt|openai|gemini|codeium|devin|aider)\\b|${AI_LINE_RE.source}`, 'i');
+const KEY_RE = /\b([A-Z][A-Z0-9]{1,9})-\d+\b/g;
+const LEAD_KEY_RE = /^\[?[A-Z][A-Z0-9]{1,9}-\d+\]?:?\s+/;
+const NOT_KEYS = new Set(['UTF', 'ISO', 'SHA', 'ES', 'HTTP', 'TLS', 'SSL', 'RFC', 'MD', 'AES', 'RSA', 'IPV', 'WCAG', 'ECMA', 'PEP', 'CVE', 'GPT', 'COVID', 'MP']);
+const NON_EN_RE = /[áàâãéêíóôõúç]|\b(de|da|das|dos|para|com|não|nao|ajust\w*|adicion\w*|corrig\w*|atualiz\w*|cria|criar|criado|criada|melhor\w*|inclui|altera|alterado|novo|nova|tela|página|usuário|arreglo|añad\w*)\b/i;
+const NOT_PAST = new Set(['need', 'embed', 'seed', 'speed', 'feed', 'proceed', 'exceed', 'succeed', 'shed', 'bleed', 'breed', 'red', 'bed']);
+const NOT_ING = new Set(['string', 'bring', 'spring', 'thing', 'ring', 'sing', 'ping', 'king', 'swing', 'wing', 'sting', 'during']);
+const EMOJI_RE = /^(?:\p{Extended_Pictographic}|:[a-z0-9_+-]+:)/u;
+const ENFORCERS = [
+  'commitlint.config.js', 'commitlint.config.cjs', 'commitlint.config.mjs', 'commitlint.config.ts',
+  '.commitlintrc', '.commitlintrc.json', '.commitlintrc.js', '.commitlintrc.cjs', '.commitlintrc.yml', '.commitlintrc.yaml',
+  '.czrc', '.cz.json', '.cz.toml', '.cz.yaml', '.gitmessage', '.husky/commit-msg',
+];
+
+function git(cwd, args, input) {
+  try {
+    return execFileSync('git', ['-C', cwd, ...args], {
+      encoding: 'utf8',
+      input,
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'],
+    });
+  } catch {
+    return null;
+  }
+}
+// Records separated by \x1e, fields by \x1f.
+const records = (out, n) =>
+  (out || '')
+    .split('\x1e')
+    .map((r) => r.replace(/^\r?\n/, ''))
+    .filter((r) => r.trim())
+    .map((r) => {
+      const f = r.split('\x1f');
+      while (f.length < n) f.push('');
+      return f;
+    });
+const hasKey = (s) => [...String(s).matchAll(KEY_RE)].some((m) => !NOT_KEYS.has(m[1]));
+const bump = (m, k) => { m[k] = (m[k] || 0) + 1; };
+const top = (m, n) => Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n);
+const chars = (s) => [...s].length;
+
+function dist(a) {
+  if (!a.length) return null;
+  const s = [...a].sort((x, y) => x - y);
+  const at = (q) => s[Math.min(s.length - 1, Math.max(0, Math.ceil(q * s.length) - 1))];
+  return { min: s[0], median: at(0.5), p75: at(0.75), p90: at(0.9), max: s[s.length - 1] };
+}
+
+function sinceDate(spec) {
+  const m = String(spec).match(/^(\d+)\s*([dwmy])$/i);
+  if (m) {
+    const n = parseInt(m[1], 10);
+    const d = new Date();
+    const u = m[2].toLowerCase();
+    if (u === 'd') d.setDate(d.getDate() - n);
+    else if (u === 'w') d.setDate(d.getDate() - 7 * n);
+    else if (u === 'm') d.setMonth(d.getMonth() - n);
+    else d.setFullYear(d.getFullYear() - n);
+    return d.toISOString().slice(0, 10);
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(spec) && !isNaN(Date.parse(spec))) return spec;
+  die(`--since takes 2y, 18m, 6w, 90d or YYYY-MM-DD, not ${spec}`);
+}
+
+// The names and emails that count as "the user" in this repo: its git config (includeIf applies)
+// plus --author.
+function identity(cwd, extra) {
+  const v = (k) => (git(cwd, ['config', '--get', k]) || '').trim();
+  return [...new Set([v('user.email'), v('user.name'), ...extra].filter(Boolean))];
+}
+
+function readCommits(cwd, o, ids, since) {
+  const args = ['-c', 'log.showSignature=false', 'log', '--branches', '--remotes', '--no-merges', `--since=${since}`,
+    '-n', String(o.maxCommits), '--format=%H%x1f%an%x1f%ae%x1f%s%x1f%b%x1e'];
+  // Same rule as mine() below: a fixed, case-insensitive substring of "Name <email>".
+  if (!o.allAuthors) args.push('--regexp-ignore-case', '--fixed-strings', ...ids.map((s) => `--author=${s}`));
+  return records(git(cwd, args), 5).map(([, , , subject, body]) => ({ subject, body }));
+}
+
+// Branch names in a merge subject, with whose work decides if it counts: the merged branch's tip
+// ("p2") or the person who merged ("merger", for the branch merged into).
+function branchesInMerge(s) {
+  let m = s.match(/^Merge pull request #\d+ from [^/\s]+\/(\S+)/);
+  if (m) return [{ name: m[1], by: 'p2' }];
+  m = s.match(/^Merged in (\S+) \(pull request #\d+\)/);
+  if (m) return [{ name: m[1], by: 'p2' }];
+  m = s.match(/^Merge (?:remote-tracking )?branch '([^']+)'(?: of \S+)?(?: into '?([^'\s]+)'?)?/);
+  if (!m) return [];
+  const out = [{ name: /^Merge remote-tracking/.test(s) ? m[1].split('/').slice(1).join('/') : m[1], by: 'p2' }];
+  if (m[2]) out.push({ name: m[2], by: 'merger' });
+  return out;
+}
+
+function readBranches(cwd, o, ids, since) {
+  const sinceTs = Date.parse(since) / 1000;
+  const mine = (name, email) => o.allAuthors || ids.some((s) => `${name} <${email}>`.toLowerCase().includes(s.toLowerCase()));
+  const head = (git(cwd, ['symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD']) || '').trim().split('/').slice(1).join('/');
+  const seen = new Set();
+  const out = [];
+  const add = (b) => {
+    if (!b || LONG_LIVED.has(b.toLowerCase()) || b === head || seen.has(b)) return;
+    seen.add(b);
+    out.push(b);
+  };
+  const refs = git(cwd, ['for-each-ref', '--sort=-committerdate',
+    '--format=%(refname)%1f%(authorname)%1f%(authoremail)%1f%(committerdate:unix)%1e', 'refs/heads', 'refs/remotes']);
+  for (const [ref, name, email, ts] of records(refs, 4)) {
+    if (ref.endsWith('/HEAD') || Number(ts) < sinceTs || !mine(name, email.replace(/^<|>$/g, ''))) continue;
+    add(ref.replace(/^refs\/heads\//, '').replace(/^refs\/remotes\/[^/]+\//, ''));
+  }
+  const merges = records(git(cwd, ['-c', 'log.showSignature=false', 'log', '--branches', '--remotes', '--merges',
+    `--since=${since}`, '-n', '3000', '--format=%H%x1f%P%x1f%an%x1f%ae%x1f%s%x1e']), 5)
+    .map(([, parents, name, email, subject]) => ({ p2: parents.split(' ')[1], name, email, names: branchesInMerge(subject) }))
+    .filter((m) => m.names.length);
+  const tips = new Map();
+  const p2s = [...new Set(merges.map((m) => m.p2).filter(Boolean))];
+  if (p2s.length && !o.allAuthors) {
+    const got = git(cwd, ['log', '--no-walk=unsorted', '--stdin', '--format=%H%x1f%an%x1f%ae%x1e'], p2s.join('\n') + '\n');
+    for (const [h, n, e] of records(got, 3)) tips.set(h, [n, e]);
+  }
+  for (const m of merges) {
+    for (const b of m.names) {
+      const [n, e] = b.by === 'p2' && tips.has(m.p2) ? tips.get(m.p2) : [m.name, m.email];
+      if (mine(n, e)) add(b.name);
+    }
+  }
+  return out;
+}
+
+function setByRepo(cwd) {
+  const files = ENFORCERS.filter((f) => exists(path.join(cwd, f)));
+  try {
+    const pkg = JSON.parse(read(path.join(cwd, 'package.json')));
+    if (pkg.commitlint) files.push('package.json commitlint');
+    if (pkg.config && pkg.config.commitizen) files.push('package.json commitizen');
+  } catch {}
+  for (const f of ['lefthook.yml', '.lefthook.yml', '.pre-commit-config.yaml']) {
+    try {
+      if (/commit-msg|commitlint|commitizen|conventional/i.test(read(path.join(cwd, f)))) files.push(f);
+    } catch {}
+  }
+  let gitConventions = null;
+  for (const f of ['CLAUDE.md', '.claude/CLAUDE.md']) {
+    let t;
+    try { t = read(path.join(cwd, f)); } catch { continue; }
+    const i = t.search(/^##\s+Git conventions/m);
+    if (i < 0) continue;
+    const rest = t.slice(i).split('\n').slice(1);
+    const end = rest.findIndex((l) => /^#{1,2}\s/.test(l));
+    gitConventions = { file: f, text: clip(rest.slice(0, end < 0 ? undefined : end).join(' '), 400) };
+    break;
+  }
+  return { files, gitConventions };
+}
+
+function commitStats(list) {
+  const r = {
+    n: list.length, conventional: 0, typeNotLower: 0, types: {}, scope: 0, breaking: 0, within: { 40: 0, 50: 0, 72: 0 },
+    lowerStart: 0, upperStart: 0, period: 0, pastTense: 0, ing: 0, nonEnglish: 0, oneWord: 0, body: 0, ticket: 0,
+    emoji: 0, aiAttribution: 0, otherFirstWords: {},
+  };
+  const lens = [];
+  for (const c of list) {
+    const s = c.subject.trim();
+    const len = chars(s);
+    lens.push(len);
+    for (const k of [40, 50, 72]) if (len <= k) r.within[k]++;
+    let desc = s;
+    const m = s.match(CC_RE);
+    if (m) {
+      r.conventional++;
+      bump(r.types, m[1].toLowerCase());
+      if (m[1] !== m[1].toLowerCase()) r.typeNotLower++;
+      if (m[2]) r.scope++;
+      if (m[4]) r.breaking++;
+      desc = m[5].trim();
+    } else {
+      // "ABC-12 Add x" / "[ABC-12] add x": the summary starts after the key.
+      const first = s.split(/\s+/)[0] || '';
+      const keyed = LEAD_KEY_RE.test(s) && hasKey(first);
+      if (keyed) desc = s.replace(LEAD_KEY_RE, '');
+      bump(r.otherFirstWords, keyed ? 'ABC-123' : EMOJI_RE.test(first) ? '(emoji)' : first.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') || '(symbol)');
+    }
+    const w = desc.split(/\s+/)[0] || '';
+    if (/^\p{Ll}/u.test(w)) r.lowerStart++;
+    else if (/^\p{Lu}/u.test(w)) r.upperStart++;
+    const wl = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (/^[a-z]{2,}ed$/.test(wl) && !NOT_PAST.has(wl)) r.pastTense++;
+    if (/^[a-z]{2,}ing$/.test(wl) && !NOT_ING.has(wl)) r.ing++;
+    if (/\.$/.test(s) && !/\.\.\.$/.test(s)) r.period++;
+    if (NON_EN_RE.test(s)) r.nonEnglish++;
+    if (desc.split(/\s+/).filter(Boolean).length <= 1) r.oneWord++;
+    if (hasKey(s)) r.ticket++;
+    if (EMOJI_RE.test(s)) r.emoji++;
+    if (AI_RE.test(`${s}\n${c.body}`)) r.aiAttribution++;
+    if (c.body.split(/\r?\n/).some((l) => l.trim() && !TRAILER_RE.test(l.trim()) && !AI_LINE_RE.test(l))) r.body++;
+  }
+  r.length = dist(lens);
+  r.types = top(r.types, 12);
+  r.otherFirstWords = top(r.otherFirstWords, 8);
+  return r;
+}
+
+function branchStats(names) {
+  const r = {
+    n: names.length,
+    shapes: { 'type/slug': 0, 'type/KEY-slug': 0, 'other-prefix/slug': 0, 'no-prefix': 0, nested: 0 },
+    prefixes: {}, style: { kebab: 0, snake: 0, camel: 0, other: 0 }, ticket: 0, ticketLower: 0, claude: 0,
+  };
+  const words = [];
+  const lens = [];
+  const slugLens = [];
+  for (const name of names) {
+    lens.push(chars(name));
+    const segs = name.split('/');
+    const prefix = segs.length > 1 ? segs[0] : null;
+    if (prefix) bump(r.prefixes, prefix);
+    let slug = segs[segs.length - 1];
+    const key = slug.match(/^([A-Z][A-Z0-9]{1,9}-\d+)(?:[-_]|$)/);
+    const keyLower = !key && slug.match(/^([a-z]{2,10}-\d{2,})(?:[-_]|$)/);
+    if (key || keyLower) slug = slug.slice((key || keyLower)[1].length).replace(/^[-_]/, '');
+    if (hasKey(name)) r.ticket++;
+    else if (keyLower) r.ticketLower++;
+    if (/claude/i.test(name)) r.claude++;
+    if (slug) {
+      words.push(slug.split(/[-_]+/).filter(Boolean).length);
+      slugLens.push(chars(slug));
+      if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) r.style.kebab++;
+      else if (/[a-z][A-Z]/.test(slug)) r.style.camel++;
+      else if (/^[a-z0-9]+(_[a-z0-9]+)+$/.test(slug)) r.style.snake++;
+      else r.style.other++;
+    }
+    if (segs.length > 2) r.shapes.nested++;
+    else if (!prefix) r.shapes['no-prefix']++;
+    else if (!CC_TYPES.includes(prefix.toLowerCase())) r.shapes['other-prefix/slug']++;
+    else r.shapes[key ? 'type/KEY-slug' : 'type/slug']++;
+  }
+  r.words = dist(words);
+  r.chars = dist(lens);
+  r.slugChars = dist(slugLens);
+  r.prefixes = top(r.prefixes, 10);
+  return r;
+}
+
+function learn(o) {
+  if (!o.root) die(`--root is required\n${USAGE}`);
+  if (!exists(o.root)) die(`folder not found: ${o.root}`);
+  const since = sinceDate(o.since);
+  const found = findProjects(o);
+  const projects = [];
+  const skipped = [...found.skipped];
+  const allCommits = [];
+  const allBranches = [];
+  for (const p of found.projects) {
+    if (!p.git) continue; // a memory folder with no repo has no history to read
+    const ids = o.allAuthors ? [] : identity(p.path, o.authors);
+    if (!o.allAuthors && !ids.length) {
+      skipped.push({ rel: p.rel, why: 'no git user.name or user.email here: pass --author or --all-authors' });
+      continue;
+    }
+    const commits = readCommits(p.path, o, ids, since);
+    const branches = readBranches(p.path, o, ids, since);
+    projects.push({
+      rel: p.rel,
+      commits: commitStats(commits),
+      branches: branchStats(branches),
+      setByRepo: setByRepo(p.path),
+      samples: { subjects: commits.slice(0, 12).map((c) => c.subject), branches: branches.slice(0, 15) },
+    });
+    allCommits.push(...commits);
+    allBranches.push(...branches);
+  }
+  return {
+    generated: new Date().toISOString(),
+    root: found.root,
+    since,
+    authors: o.allAuthors ? 'everyone' : o.authors.length ? "yours (each repo's git user.name/email, plus --author)" : "yours (each repo's git user.name/email)",
+    maxCommits: o.maxCommits,
+    totals: { commits: commitStats(allCommits), branches: branchStats(allBranches) },
+    projects,
+    skipped,
+  };
+}
+
+function printLearn(r) {
+  const P = (a, n) => (n ? `${Math.round((100 * a) / n)}%` : '–');
+  const repos = (k) => `${k} repo${k === 1 ? '' : 's'}`;
+  const D = (x) => (x ? `median ${x.median} · p75 ${x.p75} · p90 ${x.p90} · max ${x.max}` : '–');
+  const c = r.totals.commits;
+  const b = r.totals.branches;
+  const enough = (p) => p.commits.n >= 10 || p.branches.n >= 5;
+  const some = (p) => p.commits.n || p.branches.n;
+  const out = [];
+  out.push('# memory-sync learn');
+  out.push(`Root: ${tilde(r.root)} · since ${r.since} · authors: ${r.authors} · up to ${r.maxCommits} commits per repo`);
+  out.push(`Repos: ${r.projects.length} (${r.projects.filter(some).length} with commits or branch names since then)`);
+
+  out.push('', `## Commits: ${c.n} in ${repos(r.projects.filter((p) => p.commits.n).length)} (merges left out)`);
+  if (c.n) {
+    const w = c.within;
+    out.push('| Measure | Value |', '|---|---|');
+    out.push(`| Conventional Commits \`type(scope): summary\` | ${P(c.conventional, c.n)} · scope in ${P(c.scope, c.conventional)} of them · \`!\` ${c.breaking} · type not lowercase ${c.typeNotLower} |`);
+    if (c.types.length) out.push(`| Types | ${c.types.map(([t, k]) => `${t} ${P(k, c.conventional)}`).join(', ')} |`);
+    out.push(`| Line length in chars, prefix included | ${D(c.length)} |`);
+    out.push(`| Lines within 40 / 50 / 72 chars | ${P(w[40], c.n)} / ${P(w[50], c.n)} / ${P(w[72], c.n)} |`);
+    out.push(`| Summary starts lowercase / uppercase | ${P(c.lowerStart, c.n)} / ${P(c.upperStart, c.n)} |`);
+    out.push(`| Ends with a period | ${P(c.period, c.n)} |`);
+    out.push(`| First word in past tense / -ing (heuristic) | ${P(c.pastTense, c.n)} / ${P(c.ing, c.n)} |`);
+    out.push(`| Portuguese or Spanish words (heuristic) | ${P(c.nonEnglish, c.n)} |`);
+    out.push(`| One-word summary | ${P(c.oneWord, c.n)} |`);
+    out.push(`| Body besides trailers | ${P(c.body, c.n)} |`);
+    out.push(`| Ticket key in the line (ABC-123) | ${P(c.ticket, c.n)} |`);
+    out.push(`| Starts with an emoji or :gitmoji: | ${P(c.emoji, c.n)} |`);
+    out.push(`| AI attribution (trailer, footer, 🤖) | ${c.aiAttribution} commit${c.aiAttribution === 1 ? '' : 's'} |`);
+    if (c.otherFirstWords.length) out.push(`| Lines that are not Conventional start with | ${c.otherFirstWords.map(([t, k]) => `${t} ${k}`).join(', ')} |`);
+  }
+
+  out.push('', `## Branch names: ${b.n} in ${repos(r.projects.filter((p) => p.branches.n).length)} (long-lived branches left out)`);
+  if (b.n) {
+    out.push('| Measure | Value |', '|---|---|');
+    out.push(`| Shape | ${Object.entries(b.shapes).filter(([, v]) => v).map(([k, v]) => `${k} ${P(v, b.n)}`).join(' · ')} |`);
+    if (b.prefixes.length) out.push(`| Prefixes | ${b.prefixes.map(([t, k]) => `${t} ${k}`).join(', ')} |`);
+    out.push(`| Slug words, ticket key left out | ${D(b.words)} |`);
+    out.push(`| Slug length in chars | ${D(b.slugChars)} |`);
+    out.push(`| Whole name length in chars | ${D(b.chars)} |`);
+    out.push(`| Slug style | ${Object.entries(b.style).filter(([, v]) => v).map(([k, v]) => `${k} ${P(v, b.n)}`).join(' · ')} |`);
+    out.push(`| Ticket key: uppercase / lowercase | ${P(b.ticket, b.n)} / ${P(b.ticketLower, b.n)} |`);
+    out.push(`| Contains "claude" | ${b.claude} |`);
+  }
+
+  const rows = r.projects.filter(enough).sort((x, y) => y.commits.n - x.commits.n || y.branches.n - x.branches.n);
+  if (rows.length) {
+    out.push('', '## Per repo (10+ commits or 5+ branch names)');
+    out.push('| Repo | Commits | Conv. | ≤40 | p90 chars | Body | AI | Branches | type/… | Top prefixes | Ticket c/b | Set by repo |');
+    out.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
+    for (const p of rows) {
+      const pc = p.commits;
+      const pb = p.branches;
+      const typed = pb.shapes['type/slug'] + pb.shapes['type/KEY-slug'];
+      const set = [p.setByRepo.files.length ? 'commit check' : '', p.setByRepo.gitConventions ? 'CLAUDE.md' : ''].filter(Boolean).join(', ');
+      out.push(`| ${p.rel} | ${pc.n} | ${P(pc.conventional, pc.n)} | ${P(pc.within[40], pc.n)} | ${pc.length ? pc.length.p90 : '–'} | ${P(pc.body, pc.n)} | ${pc.aiAttribution || ''} | ${pb.n} | ${P(typed, pb.n)} | ${pb.prefixes.slice(0, 3).map(([t, k]) => `${t} ${k}`).join(', ')} | ${P(pc.ticket, pc.n)} / ${P(pb.ticket + pb.ticketLower, pb.n)} | ${set} |`);
+    }
+  }
+  const setBy = r.projects.filter((p) => p.setByRepo.files.length || p.setByRepo.gitConventions);
+  if (setBy.length) {
+    out.push('', '## Set by the repo (outranks memory there)');
+    for (const p of setBy) {
+      const g = p.setByRepo.gitConventions;
+      out.push(`- ${p.rel}: ${[p.setByRepo.files.join(', '), g ? `${g.file} \`## Git conventions\`: ${g.text}` : ''].filter(Boolean).join(' · ')}`);
+    }
+  }
+  const few = r.projects.filter((p) => some(p) && !enough(p));
+  if (few.length) out.push('', `Little data (counted in the totals): ${few.map((p) => `${p.rel} (${p.commits.n}c/${p.branches.n}b)`).join(', ')}`);
+  const none = r.projects.filter((p) => !some(p));
+  if (none.length) out.push('', `Nothing since ${r.since}: ${none.map((p) => p.rel).join(', ')}`);
+  if (r.skipped.length) out.push('', '## Skipped', ...r.skipped.map((k) => `- ${k.rel}: ${k.why}`));
+  console.log(out.join('\n'));
+}
+
 // ---------- apply ----------
 
 function runId() {
@@ -620,6 +1007,14 @@ if (o.cmd === 'scan') {
   }
   printScan(s);
   if (o.json) console.log(`\nFull scan: ${tilde(o.json)}`);
+} else if (o.cmd === 'learn') {
+  const r = learn(o);
+  if (o.json) {
+    fs.mkdirSync(path.dirname(o.json), { recursive: true });
+    fs.writeFileSync(o.json, JSON.stringify(r, null, 2));
+  }
+  printLearn(r);
+  if (o.json) console.log(`\nFull data, with recent subjects and branch names per repo: ${tilde(o.json)}`);
 } else if (o.cmd === 'apply') apply(o);
 else if (o.cmd === 'restore') restore(o);
 else if (o.cmd === 'runs') console.log(listRuns(o, true).join('\n') || 'no apply runs yet');
