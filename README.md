@@ -105,6 +105,22 @@ package (images, layout code, upload batches) and the skill sends it with `use_f
 The folder runs without the skill too (`npx playwright test -c ui-tour --project='capture-*'`).
 Config fields: [`config.md`](skills/ui-tour/reference/config.md). Flow: [docs/ui-tour-flow.svg](docs/ui-tour-flow.svg).
 
+**Same rules in every project's memory:** for rules you follow without a skill (commit format, branch
+names, no AI attribution), write each one once in `skills/memory-sync/rules/` and sync it:
+
+```text
+/memory-sync scan                                     # read-only: what each project under ~/Documents/Github would get
+/memory-sync add "PR titles start with the Jira key"  # writes the rule file, after your yes
+/memory-sync apply --skip '*-playground'              # after your yes to the plan
+/memory-sync restore <run>                            # undo a run
+```
+
+Each project gets a managed copy in `~/.claude/projects/<project>/memory/` and a line at the top of its
+`MEMORY.md`, which every session in that repo loads. The skill also finds older memories that say the
+same thing and replaces them, skips copies edited by hand, and backs up everything it touches in
+`~/.claude/memory-sync/`. Nothing is written to the repos. Rule fields (scope with
+`include`/`exclude`, `status: retired`): [`rule-format.md`](skills/memory-sync/reference/rule-format.md).
+
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
 you are in and what the next command is. Run each stage in a new session so you don't carry over context.
 
@@ -199,6 +215,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
   frontend-audit/        # brief before / check after a front-end task, for any agent; architecture map; UI gaps
   ui-tour/               # logs into the app, maps the routes, screenshots every screen per viewport + gallery + Figma page
+  memory-sync/           # writes rules/ (commit, branch, attribution…) into the Claude memory of every project under a folder
 agents/                  # subagents (installable in ~/.claude/agents)
   phase-planner.md       # opus*  — breaks a phase into tasks + assigns model/effort
   implementer-fast.md    # haiku  — mechanical tasks

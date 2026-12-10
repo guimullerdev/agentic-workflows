@@ -44,6 +44,10 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
   - `capture`: one screenshot per screen × viewport, plus the gallery (`index.html`) and `summary.md` (redirect to login, HTTP and JS errors, failed requests, endless loading, API calls per screen);
   - `figma`: `figma.cjs` packs a run for the Figma MCP (images, `use_figma` layout code in chunks, `upload_assets` batches); after the user's yes the skill builds one page per run with a summary card, a section per route group and a card per screen (screenshot per viewport, route, problems, prototype links between screens). No comments: the MCP cannot create them, so problems are written on the cards.
   Fields and output in [config.md](skills/ui-tour/reference/config.md). Secrets stay in `ui-tour/.env`; screenshots stay in `ui-tour/out/` until the `figma` step.
+- **[memory-sync](skills/memory-sync/SKILL.md)**: keeps standing rules (commit format, branch names, no AI attribution) in the Claude auto memory of every project under a folder such as `~/Documents/Github`, for the work done without a skill. Writes only to `~/.claude/projects/*/memory/`, never to the repos. It does the following:
+  - `rules/` holds one file per rule ([rule-format.md](skills/memory-sync/reference/rule-format.md): `description` is the line loaded every session, `include`/`exclude` scope it, `status: retired` removes it everywhere);
+  - `scripts/sync.cjs` (no dependencies) finds the projects (git repos up to two levels deep, plus folders Claude already has memory for), and `scan` shows per project and rule what `apply` would do: add, update, remove, or skip a copy edited by hand or a memory of the same name not written by it;
+  - the skill reads the project's other memories, supersedes the ones that repeat a rule and trims the ones that only partly do, after the user's yes; `apply` backs up every file it replaces or removes in `~/.claude/memory-sync/backups/<run>/` and `restore <run>` undoes a run.
 
 ## `templates/`
 - **`project/`**: skeleton that goes into a new project:
