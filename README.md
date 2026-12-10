@@ -136,6 +136,7 @@ Config fields: [`config.md`](skills/ui-tour/reference/config.md). Flow: [docs/ui
 names, no AI attribution), write each one once in `skills/memory-sync/rules/` and sync it:
 
 ```text
+/memory-sync learn                                    # read-only: measures your commits and branch names, proposes rules
 /memory-sync scan                                     # read-only: what each project under ~/Documents/Github would get
 /memory-sync add "PR titles start with the Jira key"  # writes the rule file, after your yes
 /memory-sync apply --skip '*-playground'              # after your yes to the plan
@@ -147,6 +148,12 @@ Each project gets a managed copy in `~/.claude/projects/<project>/memory/` and a
 same thing and replaces them, skips copies edited by hand, and backs up everything it touches in
 `~/.claude/memory-sync/`. Nothing is written to the repos. Rule fields (scope with
 `include`/`exclude`, `status: retired`): [`rule-format.md`](skills/memory-sync/reference/rule-format.md).
+
+`learn` takes the rules from how you already work: it reads your own commits and branch names in each
+repo's git history (last two years by default) and reports Conventional Commits use, line length
+percentiles, scopes, ticket keys, branch prefixes and slug length, per repo and in total. The skill
+compares that with the current rules and asks which changes or new rules to adopt; nothing is written
+until you pick.
 
 **Same conventions across repos:** open a session anywhere (the folder that holds the repos is
 handy) and pass two or more repos, as paths or git URLs:
