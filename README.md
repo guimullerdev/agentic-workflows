@@ -267,6 +267,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   pr-review/             # reviews a PR against the project's standards
   housekeeping/          # session history + archive in the app; worktree cleanup, up-to-date develop (SessionStart hook)
   frontend-component/    # creates a React component with a test, a11y and standards
+  threejs-design/        # visual design + UX of Three.js/R3F screens: screenshots → direction (your OK) → passes → check
   project-skill-bootstrap/  # generates CLAUDE.md, review-rules.md and a project's own skills
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
   frontend-audit/        # brief before / check after a front-end task, for any agent; architecture map; UI gaps
