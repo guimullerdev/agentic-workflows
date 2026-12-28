@@ -32,7 +32,7 @@ function main() {
   const f = Object.assign({ columns: 3, scale: 0.5, screensPerScript: 12, fileUrl: '' }, c.figma || {});
   const runArg = process.argv.slice(2).filter(function (a) { return !/^--/.test(a); })[0];
   const runDir = runArg ? path.resolve(runArg) : latestRun();
-  const d = gallery.collect(runDir, { name: c.name, lang: c.lang, viewports: c.viewports });
+  const d = gallery.collect(runDir, { name: c.name, lang: c.lang, viewports: c.viewports, devices: tour.deviceMap(tour.screens()) });
   if (!d) throw new Error('no results in ' + runDir + ': run the capture first');
   const lang = L[String(c.lang || 'en').slice(0, 2)] || L.en;
   const t = d.t;
