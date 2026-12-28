@@ -1,11 +1,9 @@
 ---
 name: plan-create
 description: >-
-  Creates or revises the project phase plan (docs/PLAN.md) from a goal: reads
-  the repository, designs the phases with scope and done criteria, and writes
-  them in the format the run-phase skill consumes. Use when the user says
-  "create the plan for this project", "break this into phases", "build the
-  roadmap", "I need a PLAN.md" or types /plan-create.
+  Creates or revises the phase plan (docs/PLAN.md) from a goal, in the format run-phase reads. Use
+  for "create the plan for this project", "break this into phases", "build the roadmap", "I need a
+  PLAN.md", or /plan-create.
 argument-hint: "<goal in one sentence> [--plan path] [--phases N] [--dry-run]"
 ---
 

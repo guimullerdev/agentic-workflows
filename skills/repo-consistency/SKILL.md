@@ -1,15 +1,9 @@
 ---
 name: repo-consistency
 description: >-
-  Compares two or more repositories and reports where their conventions drift apart, with the
-  standard to adopt and the files to fix in each: links (company sites and external sites opening
-  in the same tab or a new one, rel, router link vs <a>), HTML (alt, button type), colors (hex case
-  and length, literals vs tokens, near-duplicate brand colors), file and folder naming and
-  vocabulary (utils vs helpers), test and style layout, formatting, commit messages, branch names,
-  merge strategy, PR titles and bodies (template, sections, language) and tooling (prettier, eslint,
-  commitlint, node, package manager). Read-only. Use when the user says "compare the patterns of
-  these repos", "standardize our projects", "each project writes PRs differently", "audit
-  consistency across repos", or types /repo-consistency.
+  Compares two or more repositories (code, naming, commits, PRs, tooling) and reports where
+  conventions drift and which to adopt. Read-only. Use for "compare the patterns of these repos",
+  "standardize our projects", "each project writes PRs differently", or /repo-consistency.
 argument-hint: "<repo path | git url> <repo> [<repo>…] [--internal acme.com,acme.com.br] [--exclude glob,…] [--commits 300] [--prs 30]"
 ---
 

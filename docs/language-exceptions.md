@@ -41,6 +41,15 @@ The collector tells Portuguese commit messages and PR bodies from English ones, 
 | `skills/repo-consistency/scripts/collect.cjs:~117` | `arquivo arquivos` (in `PT_WORDS`) | Word list that scores a message as Portuguese. |
 | `skills/repo-consistency/scripts/collect.cjs:~442` | `[ãõçáéíóúâêô]` | Accented letters that score a message as Portuguese. |
 
+### Brazilian field names in `amplitude-migration`
+
+The scanner and the privacy filter look for personal data in Brazilian projects, so they list Portuguese field names.
+
+| Location | Pattern | Why |
+| --- | --- | --- |
+| `skills/amplitude-migration/scripts/scan.cjs` | `SENSITIVE`, the personal prefixes in `classify`, `consentimento` | Field names that identify personal data (`cpf`, `telefone`, `nascimento`) and consent code. |
+| `skills/amplitude-migration/template/privacy.ts` | `senha` | URL parameter masked as a secret. |
+
 ## Not Portuguese
 
 Accented characters in proper names, quotations or symbols that are not Portuguese text are fine. At the time of writing none of these produce hits. If one appears (for example an author name such as "Müller"), add it here with its location.

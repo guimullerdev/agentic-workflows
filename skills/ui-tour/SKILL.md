@@ -1,17 +1,9 @@
 ---
 name: ui-tour
 description: >-
-  Run from the front-end repo: reads its routes and unit tests, creates `ui-tour/` there as its own
-  Playwright project, logs into the front
-  (demo/stage, or the local dev server) with a test user, by hand (SSO, MFA) or with another project's
-  session, crawls the links and takes a screenshot of each screen per viewport. Builds an HTML gallery
-  with filters for desktop-only and mobile-only screens, and a summary of what broke (redirect to
-  login, HTTP and JS errors, failed API calls, endless loading). `setup` creates the folder,
-  `discover` writes screens.json, `capture` takes the screenshots, `open` opens a screen in a browser
-  already logged in, `check` validates config and screens.json, `update` upgrades an existing
-  ui-tour/, `figma` sends a run to Figma through the Figma MCP. Use when the user wants screenshots of
-  every screen, a visual tour of the app, to map routes or API calls per screen, to check the UI on
-  demo/stage, to present the screens in Figma, or types /ui-tour.
+  Takes logged-in screenshots of every screen of a front end, per viewport, into a gallery or
+  Figma. Use for screenshots of every screen, a visual tour of the app, mapping routes or API
+  calls per screen, checking the UI on demo/stage, presenting screens in Figma, or /ui-tour.
 argument-hint: "setup [--dir <repo>] [--app <front source>] | discover [--target name] | capture [--target name] [--only id,id] | open <id or path> [--viewport name] | check | update | figma [--run <dir>] [--file <figma url>]"
 ---
 

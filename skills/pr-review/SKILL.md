@@ -1,12 +1,10 @@
 ---
 name: pr-review
 description: >-
-  Reviews a Pull Request (or the current diff) against the project's
-  architecture, patterns and conventions. Use when the user asks for a PR
-  review, "review this PR", "look at PR 123", "review my branch" or types
-  /pr-review.
+  Reviews a Pull Request or the current diff against the project's architecture and conventions.
+  Use for "review this PR", "look at PR 123", "review my branch", or /pr-review.
 argument-hint: "[pr-number | branch] [--comment]"
-allowed-tools: Bash(gh:*), Bash(git:*), Read, Grep, Glob
+allowed-tools: Bash(gh pr view:*), Bash(gh pr diff:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Read, Grep, Glob
 ---
 
 # pr-review
@@ -14,6 +12,13 @@ allowed-tools: Bash(gh:*), Bash(git:*), Read, Grep, Glob
 **Static** analysis: reads rules + diff + files. Never starts the app, Docker,
 a database or a server, and does not need to understand the project's runtime —
 only whether the code follows the defined patterns.
+
+## 0. Who reviews
+Delegate steps 1–4 to the `pr-reviewer` agent, so whoever wrote the code does not review it. Pass it only
+the PR number or branch, the base branch, the repository path and the path of this skill's folder. Do not
+pass the conversation or your opinion of the change. Then show its report as it came and do step 5 yourself.
+Do steps 1–4 yourself when you are the `pr-reviewer` agent, or when that agent is not installed (say so in
+one line).
 
 ## 1. Load the project rules (in this order, all that exist)
 1. `.claude/review-rules.md` — project-specific rules (main source). Sections: `Architecture`, `Required patterns`, `Anti-patterns (blocking)`, `Tests`, `PR`.

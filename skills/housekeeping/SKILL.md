@@ -1,13 +1,9 @@
 ---
 name: housekeeping
 description: >-
-  Cleans up after Claude Code work. Records each finished Claude desktop app session in a
-  per-project history file (what was asked and done, PRs, branches, files) and then archives those
-  sessions. Removes leftover git worktrees nobody is using, fast-forwards the base branch (develop,
-  else the default) and moves the main checkout to it when its branch is finished. Installs a
-  SessionStart hook that does the git part on every new session. Use when the user says "clean up
-  my sessions", "too many conversations in the app", "save a history of everything I did",
-  "worktrees are piling up", "start every session on an up-to-date develop", or types /housekeeping.
+  Records and archives finished Claude app sessions, removes unused git worktrees and updates the
+  base branch. Use for "clean up my sessions", "save a history of what I did", "worktrees are
+  piling up", "start every session on an up-to-date develop", or /housekeeping.
 argument-hint: "[git [--apply] [--all <dir>] | history [--days N] [--project <name>] | archive [--days N] | hook status|install|uninstall]"
 ---
 

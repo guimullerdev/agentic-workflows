@@ -1,16 +1,10 @@
 ---
 name: memory-sync
 description: >-
-  Writes your standing rules (commit format, branch names, no AI attribution, any pattern you set
-  once) into the Claude auto memory of every project under a folder such as ~/Documents/Github, so
-  each session in each repo loads them without a skill. One source file per rule in this skill;
-  each project gets a managed copy in ~/.claude/projects/<project>/memory/ and a line at the top of
-  its MEMORY.md. Can learn the rules from your git history: measures your commit messages and
-  branch names (format, length, prefixes, ticket keys) and proposes rules with the numbers, for
-  you to confirm. Adds, changes, scopes and retires rules, finds older memories that say the same
-  thing, never overwrites a memory edited by hand, backs up everything it touches and can undo a
-  run. Use when the user says "apply this rule to all my projects", "change the branch rule
-  everywhere", "learn my commit and branch patterns", "sync my memory rules", or types /memory-sync.
+  Writes standing rules (commit format, branch names) into the Claude memory of every project, and
+  learns them from git history. Use for "apply this rule to all my projects", "change the branch
+  rule everywhere", "learn my commit and branch patterns", "sync my memory rules", or
+  /memory-sync.
 argument-hint: "[learn | scan | apply | add \"<rule>\" | change <rule> | retire <rule> | restore <run>] [--root ~/Documents/Github] [--only glob,…] [--skip glob,…] [--depth 2] [--since 2y]"
 ---
 
