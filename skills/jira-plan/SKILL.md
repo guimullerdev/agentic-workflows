@@ -1,11 +1,9 @@
 ---
 name: jira-plan
 description: >-
-  Reads a Jira task with its subtasks (description, acceptance criteria,
-  comments, links), cross-checks it with the repository and writes docs/PLAN.md
-  in phases in the format run-phase consumes, with the Jira key in each phase.
-  Use when the user says "pull task PROJ-123 from jira", "plan this issue",
-  "break this epic/story into phases", pastes a Jira link, or types /jira-plan.
+  Turns a Jira task and its subtasks into docs/PLAN.md, in phases for run-phase. Use for "pull
+  task PROJ-123 from jira", "plan this issue", "break this epic/story into phases", a pasted Jira
+  link, or /jira-plan.
 argument-hint: "<KEY-123 | Jira link> [--plan path] [--dry-run]"
 ---
 

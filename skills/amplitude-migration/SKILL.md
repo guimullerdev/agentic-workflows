@@ -1,16 +1,10 @@
 ---
 name: amplitude-migration
 description: >-
-  Assesses a project's move from Heap Analytics and Optimizely to Amplitude (Analytics, Experiment,
-  Session Replay) and designs the target, without touching application code. It inventories what is
-  tracked today (events, properties, identity, experiments, wrappers, snippets, server calls), which
-  personal data leaves in each call, the pages and forms, Node and package versions, CSP and consent.
-  It writes a markdown report with Mermaid diagrams, risks and a list of fields for the user to
-  allow, mask or drop, and then turns those answers into a tracking plan, a generic wrapper with
-  personal-data filtering and a phased plan. Use when the user says "migrate Heap to Amplitude",
-  "replace Optimizely with Amplitude", "assess the Amplitude migration", "what are we tracking
-  today?", "create an Amplitude wrapper", answers what may be captured ("CPF can be sent, CNPJ
-  cannot") after an assessment, or types /amplitude-migration.
+  Assesses a move from Heap and Optimizely to Amplitude and designs the target, without touching
+  app code. Use for "migrate Heap to Amplitude", "replace Optimizely", "what are we tracking
+  today?", "create an Amplitude wrapper", when the user answers what may be captured ("CPF can be
+  sent, CNPJ cannot"), or /amplitude-migration.
 argument-hint: "[assess | decide <what may be captured>] [--package <dir>] [--region US|EU] [--lang <code>]"
 ---
 

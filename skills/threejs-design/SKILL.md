@@ -1,15 +1,10 @@
 ---
 name: threejs-design
 description: >-
-  Designs or improves the visual design and UX of interfaces built with Three.js or
-  React Three Fiber: art direction, light, materials, color, camera, motion, the HTML
-  UI around the canvas, controls, loading, mobile and accessibility. Looks at the
-  running screen first, proposes a direction for approval, implements it and checks it
-  with screenshots. Use when the user says "the 3D works but looks weak", "improve the
-  design/UX of this Three.js scene", "make this 3D site look better", "review the UX of
-  my scene", asks for a new 3D page, hero, viewer or configurator, or types
-  /threejs-design. Not for shader or rendering bugs with no design question, nor for
-  interfaces without 3D.
+  Designs or improves the look and UX of Three.js / React Three Fiber screens. Use for "the 3D
+  works but looks weak", "make this 3D site look better", "review the UX of my scene", a new 3D
+  page, hero, viewer or configurator, or /threejs-design. Not for shader or rendering bugs, nor
+  for interfaces without 3D.
 argument-hint: "[review | new] [screen or description]"
 ---
 

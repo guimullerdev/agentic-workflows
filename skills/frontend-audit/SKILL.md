@@ -1,14 +1,10 @@
 ---
 name: frontend-audit
 description: >-
-  Guides and validates the front-end part of a task in a React app. `brief`, before coding, decides
-  whether the task needs UI (ui: yes | no | unclear | other-repo) and lists the points to cover
-  (route, screen, data, states, texts, tests) with files, examples to copy, constraints and how to
-  verify. `check`, before the PR, validates the diff against the brief with a script (backend-only
-  diff, screen without route, code without test, new deps, debug leftovers). Human modes: `map`
-  (docs/frontend-architecture.md), `plan` (UI gaps in a plan or ticket), `--agent <file>` (is this
-  agent ready for UI work). Use when a task or ticket may touch screens, forms, routes or an API the
-  UI consumes, when "the agent only did backend", or /frontend-audit.
+  Briefs (before coding) and checks (before the PR) the UI part of a task in a React app. Use when
+  a task or ticket may touch screens, forms, routes or an API the UI consumes, when "the agent
+  only did backend", to map the front-end architecture, to find UI gaps in a plan, or
+  /frontend-audit.
 argument-hint: "brief \"<task | KEY-123 | file>\" | check [--base ref] | map [--write] | plan [KEY] | --agent <file>  [--app dir]"
 ---
 

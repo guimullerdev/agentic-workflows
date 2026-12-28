@@ -1,11 +1,9 @@
 ---
 name: project-skill-bootstrap
 description: >-
-  Analyzes the current repository and generates the project-specific .claude/
-  configuration: CLAUDE.md, review-rules.md (architecture and PR patterns) and,
-  if requested, project-own skills. Use when the user says "set up claude in
-  this project", "create a review skill for this project", "generate the PR
-  rules here" or types /project-skill-bootstrap.
+  Generates a repository's .claude/ setup: CLAUDE.md, review-rules.md and, on request, its own
+  skills. Use for "set up claude in this project", "create a review skill for this project",
+  "generate the PR rules here", or /project-skill-bootstrap.
 ---
 
 # project-skill-bootstrap

@@ -1,12 +1,9 @@
 ---
 name: project-start
 description: >-
-  Starts a project from scratch with the agentic-workflows flow (idea → stack →
-  skeleton → plan → phase cycle) and, when called without an argument in an
-  existing project, reads docs/WORKFLOW.md and says which stage the project is
-  at and what the next command is. Use when the user says "I'm going to create
-  a new app", "start a project from scratch", "I don't know where to start",
-  "where did I leave off?", "what's the next step?" or types /project-start.
+  Starts a project from scratch (idea, stack, skeleton) or, with no argument, says which stage it
+  is at and the next command. Use for "I'm going to create a new app", "I don't know where to
+  start", "where did I leave off?", "what's the next step?", or /project-start.
 argument-hint: "[\"<app idea in one sentence>\"] [--stack <stack>] [--no-scaffold]"
 ---
 

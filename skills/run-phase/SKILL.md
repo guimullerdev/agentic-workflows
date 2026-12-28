@@ -1,11 +1,9 @@
 ---
 name: run-phase
 description: >-
-  Executes one or more phases of a project plan (docs/PLAN.md or similar): splits
-  them into tasks, rates each by difficulty and picks the model (haiku/sonnet/opus)
-  and effort, runs independent tasks in parallel in worktrees and leaves one PR per
-  task, or one PR per ticket when the project's Git conventions say so. Use when the user says "run phase 1", "execute phases 1 and 2", "implement
-  the next phase of the plan" or types /run-phase.
+  Runs one or more phases of docs/PLAN.md: splits them into tasks, picks model and effort for
+  each, runs them in parallel worktrees and opens the PRs. Use for "run phase 1", "execute phases
+  1 and 2", "implement the next phase of the plan", or /run-phase.
 argument-hint: "<phase> [phase...] [--plan path] [--dry-run]"
 ---
 

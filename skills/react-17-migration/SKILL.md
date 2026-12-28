@@ -1,17 +1,10 @@
 ---
 name: react-17-migration
 description: >-
-  Assesses and test-migrates a legacy React 16 (JS/JSX) project to React 17 in a worktree
-  created from the up-to-date develop branch, without committing. It inventories dependencies
-  (used and unused, React peer ranges, deprecated packages), reads the docs, CLAUDE.md, CI,
-  Docker and Node pins, and runs a baseline of install, lint, typecheck, tests and build. Then it upgrades
-  the blocking libraries and React to the latest 17.x, applies the code changes and re-runs
-  everything, cross-checking peers with npm and yarn. It ends with a markdown report in docs/
-  listing versions, breaking changes, incompatibilities and fixes. Use when the user says
-  "migrate React 16 to 17", "upgrade React to 17", "assess the React upgrade", or types
-  /react-17-migration. Also use it for readiness questions on a React 16 codebase ("is this
-  ready for React 17?", "which dependencies block React 17?"); pass --assess-only only when the
-  user asks a question and does not ask to migrate or upgrade.
+  Assesses and test-migrates a React 16 project to React 17 in a worktree, without committing, and
+  writes a report. Use for "migrate React 16 to 17", "assess the React upgrade", "is this ready
+  for React 17?", "which dependencies block React 17?", or /react-17-migration. Only a question,
+  no request to migrate: pass --assess-only.
 argument-hint: "[--base develop] [--package <dir>] [--target 17.x] [--node <major>] [--assess-only] [--jsx-transform] [--lang <code>]"
 ---
 

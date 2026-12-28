@@ -1,9 +1,8 @@
 ---
 name: frontend-component
 description: >-
-  Creates a front-end component (React/TSX or JSX) following the patterns already
-  in the project, with tests, accessibility and UI states. Use when the user asks
-  for "create a component", "build the X screen", "new card/form/modal", or types
+  Creates a React component (TSX/JSX) following the project's patterns, with tests, a11y and UI
+  states. Use for "create a component", "build the X screen", "new card/form/modal", or
   /frontend-component.
 argument-hint: "<ComponentName> [description]"
 ---
