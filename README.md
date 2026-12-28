@@ -95,6 +95,17 @@ upgrades the blocking ones with the smallest change. Then it moves React to the 
 everything, and writes `docs/react-17-migration-report-<date>.md` plus a patch. Use
 `--assess-only` for the report without migrating, and `--base`/`--package` for other branches and monorepos.
 
+**Heap + Optimizely → Amplitude:** in the app's repository, run `/amplitude-migration`. It never changes
+application code. It works in two rounds, and what may be captured is your decision:
+
+```text
+/amplitude-migration                                       # assessment.md (what is tracked, diagrams, versions, risks) + decisions.md (fields to decide)
+/amplitude-migration decide "CPF can be sent, CNPJ cannot" # records it → tracking-plan.md + architecture.md (wrapper, privacy filter, phases)
+```
+
+Everything goes to `docs/amplitude-migration/`. A field with no answer is not sent. Events defined only in the
+Heap UI and running Optimizely experiments are not in the code, so the report lists what to export.
+
 **Front-end tasks with any agent:** `frontend-audit` is self-contained (Markdown + two Node scripts),
 so an agent on another machine can use it. Copy `skills/frontend-audit/` into the app repository
 (`.claude/skills/frontend-audit/`, committed) and paste the snippet from
@@ -270,6 +281,7 @@ skills/                  # global skills (installable in ~/.claude/skills)
   threejs-design/        # visual design + UX of Three.js/R3F screens: screenshots → direction (your OK) → passes → check
   project-skill-bootstrap/  # generates CLAUDE.md, review-rules.md and a project's own skills
   react-17-migration/    # assesses + test-migrates React 16 → 17 in a worktree, report in docs/
+  amplitude-migration/   # Heap + Optimizely → Amplitude: inventory, risks, personal data to decide → tracking plan, wrapper, phases
   frontend-audit/        # brief before / check after a front-end task, for any agent; architecture map; UI gaps
   ui-tour/               # logs into the app, maps the routes, screenshots every screen per viewport + gallery + Figma page
   memory-sync/           # writes rules/ (commit, branch, attribution…) into the Claude memory of every project under a folder
