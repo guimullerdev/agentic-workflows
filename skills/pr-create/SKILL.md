@@ -1,12 +1,11 @@
 ---
 name: pr-create
 description: >-
-  Creates a branch, Conventional Commits, pushes and opens a Pull Request with a
-  structured description following the project's standards. Use when the user
-  asks to open a PR, "send it to review", "push this up", "wrap up this change"
-  or types /pr-create.
+  Creates the branch and Conventional Commits, pushes and opens a Pull Request in the project's
+  format. Use for "open a PR", "send it to review", "push this up", "wrap up this change", or
+  /pr-create.
 argument-hint: "[title] [--draft] [--base main]"
-allowed-tools: Bash(git:*), Bash(gh:*), Bash(yarn:*), Bash(npm:*), Bash(pnpm:*), Read, Grep
+allowed-tools: Bash(git status:*), Bash(git branch --show-current), Bash(git diff:*), Bash(git log:*), Bash(git switch -c:*), Bash(git checkout -b:*), Bash(git add:*), Bash(git commit:*), Bash(gh pr view:*), Bash(yarn test:*), Bash(npm test:*), Bash(npm run test:*), Bash(pnpm test:*), Read, Grep
 ---
 
 # pr-create
