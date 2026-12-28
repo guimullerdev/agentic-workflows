@@ -190,6 +190,15 @@ nothing; configs, templates and fixes come after your yes. What each row means:
 [`dimensions.md`](skills/repo-consistency/reference/dimensions.md). Flow:
 [docs/repo-consistency-flow.svg](docs/repo-consistency-flow.svg).
 
+**Service map in 3D:** `/highway-docs` turns loose Markdown (which page calls which service) into the
+`js/data.js` of a loan-highway site, a separate Three.js page that must already exist. A script rejects
+anything that is not in the source text, and nothing is written before your yes:
+
+```text
+/highway-docs services.md --site ../loan-highway                                    # draft, checks, preview, then writes
+/highway-docs services-v2.md --site ../loan-highway --version v2 --name "Version 2" # a second version, with its own button
+```
+
 **Lost?** `/project-start` without an argument reads `docs/WORKFLOW.md` and tells you which stage
 you are in and what the next command is. Run each stage in a new session so you don't carry over context.
 
@@ -200,18 +209,18 @@ headers (`## Phase N — <title>`), since `run-phase` only reads `docs/PLAN.md`.
 
 ## Full flow
 
-![Flow from project to merge](docs/flow.svg)
+![Flow from idea to merge, and the skills around it](docs/flow.svg)
 
 | # | Stage | Command | Who runs it |
 |---|-------|---------|-------------|
-| 1 | Think through the project: context, stack, review rules | `/project-start` (from scratch) or `/project-skill-bootstrap` (existing code) | skill |
-| 2 | Review the proposed phases, without writing anything | `/plan-create "<goal>" --dry-run` | `architect` (opus\*) |
-| 3 | Write `docs/PLAN.md` | `/plan-create "<goal>"` or `/jira-plan <KEY>` | `architect` (opus\*) |
-| 4 | Break the phase into tasks and choose model + effort, without executing | `/run-phase <phase> --dry-run` | `phase-planner` (opus\*) |
-| 5 | Execute the phase in parallel batches, 1 worktree per task (per ticket with `PR granularity: ticket`) | `/run-phase <phase>` | `implementer-fast` / `implementer` / `architect` |
-| 6 | Open one PR per task, or per ticket (see Git conventions) | `/pr-create` | skill (called by `run-phase`) |
-| 7 | Review against `.claude/review-rules.md` and hunt for bugs | `/pr-review <n>`, `/code-review high --comment` | `pr-reviewer` + native review |
-| 8 | Merge and mark the phase as done in the plan | `gh pr merge` | always human |
+| 1 | Start: context, stack, review rules | `/project-start` (from scratch), `/project-skill-bootstrap` (existing code) or `/jira-plan <KEY>` (goes straight to the plan) | skill |
+| 2 | Plan: review the phases with `--dry-run`, then write `docs/PLAN.md` | `/plan-create "<goal>"` | `architect` (opus\*) |
+| 3 | Run the phase: tasks, model and effort (`--dry-run` stops at the table), then parallel batches, 1 worktree per task (per ticket with `PR granularity: ticket`) | `/run-phase <phase>` | `phase-planner` (opus\*), then `implementer-fast` / `implementer` / `architect` |
+| 4 | Open one PR per task, or per ticket (see Git conventions) | `/pr-create` | skill (called by `run-phase`) |
+| 5 | Review against `.claude/review-rules.md` and hunt for bugs | `/pr-review <n>`, `/code-review high --comment` | `pr-reviewer` (called by the skill) + native review |
+| 6 | Merge and close the phase | `gh pr merge` | always human |
+
+The skills in the bottom half of the diagram are not steps: run them on their own when the work asks for them.
 
 Before running a phase, resolve the **open questions** in the plan that affect it;
 otherwise the agent gets stuck or decides on its own.
@@ -289,15 +298,16 @@ skills/                  # global skills (installable in ~/.claude/skills)
   ui-tour/               # logs into the app, maps the routes, screenshots every screen per viewport + gallery + Figma page
   memory-sync/           # writes rules/ (commit, branch, attribution…) into the Claude memory of every project under a folder
   repo-consistency/      # compares 2+ repos: links, HTML, colors, naming, commits, branches, PRs, tooling → report with the standard to adopt
+  highway-docs/          # loose Markdown about pages and services → data file of the loan-highway 3D documentation
 agents/                  # subagents (installable in ~/.claude/agents)
   phase-planner.md       # opus*  — breaks a phase into tasks + assigns model/effort
   implementer-fast.md    # haiku  — mechanical tasks
   implementer.md         # sonnet — standard feature
   architect.md           # opus*  — design, data, hard decisions
-  pr-reviewer.md         # read-only review
+  pr-reviewer.md         # sonnet — read-only review, called by pr-review
 templates/project/       # .claude/ skeleton + docs/WORKFLOW.md (state and cycle) for a new project
 templates/review-rules/  # PR rules per stack: nestjs.md, spring.md, react.md
-docs/flow.svg           # flow diagram (used above)
+docs/flow.svg            # map of the kit: the flow and the skills around it (used above)
 docs/frontend-audit-flow.svg  # how an agent uses frontend-audit (brief → implement → check → PR)
 docs/ui-tour-flow.svg   # how to use ui-tour (setup → discover → capture → figma)
 docs/repo-consistency-flow.svg  # how repo-consistency works (repos → collect → check → standard → report → your yes)
@@ -308,12 +318,33 @@ scripts/install.sh       # symlinks skills/agents into ~/.claude
 
 ## State and known gaps
 
-- **Flow not yet validated end to end.** Each piece works in isolation; to test it,
-  run the [Quick start](#quick-start) on a throwaway app.
+As of 2026-12-28. "Used" means real work outside this repo, as far as the sessions on one machine show;
+use on other machines is not counted.
+
+| Skill | State | Last change that came from feedback |
+|---|---|---|
+| `plan-create`, `run-phase`, `pr-create` | used the most, on several multi-phase plans up to the merge | one PR per ticket and branch patterns (#27) |
+| `threejs-design` | used on one 3D page | — |
+| `ui-tour` | used, then reworked twice | runs from the front repo (#33); device filters, logged-in `open`, `check`, `update` (#41) |
+| `react-17-migration` | used on a legacy app | task template to hand the result to an agent (#29) |
+| `housekeeping` | `history` used on every project folder; the `SessionStart` hook is not installed here | — |
+| `memory-sync` | reworked after review, not yet run on this machine | `learn` mode (#37), squash suffix fix (#38) |
+| `frontend-audit` | reworked before wide use | loads only `brief` and `check` in an agent (#30) |
+| `amplitude-migration`, `highway-docs` | new, not yet used on a real project | — |
+| `project-start`, `project-skill-bootstrap`, `jira-plan`, `pr-review`, `frontend-component`, `repo-consistency` | no recorded use yet | — |
+
+**Flow gaps**
+
+- **Nothing closes a phase after the merge.** `run-phase` marks tasks done when the PR is opened. After
+  merging, you still have to ask whether the phase is finished and what comes next.
 - **The `--dry-run` decision is not persisted.** The model table exists only in the chat;
   a `--annotate` flag should write the model and batches inside the phase in `PLAN.md`.
-- **Step 7 has two reviews with no defined order.** `/pr-review` (project standards) and
-  `/code-review` (correctness bugs) are complementary, but the order is not documented
-  inside the skill.
-- **The plan is marked early.** `run-phase` marks tasks done when the PR is opened,
-  not at merge; a post-merge trigger is missing.
+- **The review has two commands with no defined order.** `/pr-review` (project standards) and
+  `/code-review` (correctness bugs) are complementary, but the order is not documented inside the skill.
+
+**Best-practice gaps** (checked against the [official guidance](docs/best-practices/skills.md#limits-from-the-official-docs))
+
+- **No evals and no CI.** Only `highway-docs` has an automated test, and it covers the script, not the trigger.
+- **Nine `reference/` files over 100 lines have no table of contents.**
+- **`highway-docs` has Portuguese data keys** (the site's own format) that are not listed in
+  [language-exceptions.md](docs/language-exceptions.md).

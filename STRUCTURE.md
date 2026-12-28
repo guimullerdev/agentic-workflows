@@ -11,7 +11,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
 - **[architect.md](agents/architect.md)** (inherit, read-only): level 3 tasks, such as data model, global state, security or new architecture. Produces a spec that can be implemented.
 - **[implementer.md](agents/implementer.md)** (sonnet): level 2. Standard features with TDD, or execution of a spec from the architect. Preloads the `frontend-component` skill and follows `docs/frontend-architecture.md` on `FE:` tasks.
 - **[implementer-fast.md](agents/implementer-fast.md)** (haiku): level 1. Mechanical tasks, such as boilerplate, renaming or obvious CRUD.
-- **[pr-reviewer.md](agents/pr-reviewer.md)** (sonnet, read-only): reviews a diff and returns blockers, suggestions and questions with `file:line`.
+- **[pr-reviewer.md](agents/pr-reviewer.md)** (sonnet, read-only): reviews a diff and returns blockers, suggestions and questions with `file:line`. Called by `pr-review`, whose steps it preloads.
 
 ## `skills/` (`/…` commands)
 - **[project-start](skills/project-start/SKILL.md)**: starts a project from scratch, going through idea, stack, skeleton and plan. Without an argument, it reads `docs/WORKFLOW.md` and tells you which step you are on and the next command.
@@ -25,7 +25,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
   - logs each agent call.
   Its [output-contract.md](skills/run-phase/reference/output-contract.md) limits the size of what the agents return.
 - **[pr-create](skills/pr-create/SKILL.md)**: creates the branch, makes commits in Conventional Commits, pushes and opens the PR with a structured description.
-- **[pr-review](skills/pr-review/SKILL.md)**: reviews a PR against the project rules. Uses the [generic-checklist.md](skills/pr-review/reference/generic-checklist.md) and `reference/stacks/`, which is a symlink to `templates/review-rules`.
+- **[pr-review](skills/pr-review/SKILL.md)**: reviews a PR against the project rules. Delegates the review to the `pr-reviewer` agent, which does not see the conversation, and posts only with your yes. Uses the [generic-checklist.md](skills/pr-review/reference/generic-checklist.md) and `reference/stacks/`, which is a symlink to `templates/review-rules`.
 - **[housekeeping](skills/housekeeping/SKILL.md)**: cleans up after Claude Code work, without deleting anything on its own. It does the following:
   - `git`: `scripts/git-tidy.sh` (bash 3.2, no dependencies) fetches with a time limit and fast-forwards the base branch (`develop`, else the default). It moves the main checkout there when its branch is merged, squash-merged or deleted on origin, the tree is clean and no other `claude` process has that folder open. It removes linked worktrees that are clean, unlocked, unused and idle (2 h on a finished branch, 7 days otherwise), and it keeps the app's session worktrees and any worktree with changes, local env files or orphan commits. Report-only unless `--apply`;
   - `hook`: `scripts/hook-config.cjs` adds `git-tidy.sh --hook` as a `SessionStart` hook (`startup` only) in `~/.claude/settings.json`. It is silent unless it changed something and logs to `.git/housekeeping.log`; per-repo `git config housekeeping.*` turns it off, keeps the branch or sets the base;
@@ -64,6 +64,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
   - `scripts/collect.cjs` (no dependencies) reads tracked files, `git log`, refs and the last merged PRs (`gh`), guesses the company domains (env examples, configs, `mailto:`, hosts linked from several repos; `--internal` overrides) and writes `.repo-consistency/matrix.md` and `facts.json`: one row per convention with the dominant value per repo, flags, and `file:line`/commit/PR examples;
   - rows: links (app routes, company sites and external sites opening in the same or a new tab, `rel`, router link vs `<a>`), HTML (`alt`, button `type`), colors (format, hex case and length, literals vs tokens, near-duplicate colors across and inside repos), naming (components, code, styles, folders), tests and styling layout, folder vocabulary, observed formatting, commits (format, scope, case, language, verb form, ticket, body), merge strategy, branches, PRs (title, body vs template, checklist, reference, language, base branch) and a tooling table;
   - the skill opens the examples behind each flagged row, decides the standard with [dimensions.md](skills/repo-consistency/reference/dimensions.md) (safety, then the user's words, then a written rule, then the majority; otherwise an open question) and writes `.repo-consistency/report.md` following [report-template.md](skills/repo-consistency/reference/report-template.md), including a shared standard ready to paste and the `## Git conventions` block for `pr-create`/`run-phase`.
+- **[highway-docs](skills/highway-docs/SKILL.md)**: turns loose Markdown about a system (lists, tables, matrices of pages versus services) into the `js/data.js` of the loan-highway 3D documentation, a separate site. Claude writes small draft files ([draft-format.md](skills/highway-docs/reference/draft-format.md), [types.md](skills/highway-docs/reference/types.md)); `scripts/highway.cjs` proves every item against the source text, lists the lines left out, keeps hand edits and writes the file after the user's yes. Supports several versions of the same map. Its script has tests in `tests/`.
 
 ## `templates/`
 - **`project/`**: skeleton that goes into a new project:
@@ -73,7 +74,7 @@ This repository is a kit of **skills + subagents for Claude Code**. It organizes
 - **`review-rules/`**: ready-made review rules per stack: [nestjs](templates/review-rules/nestjs.md), [react](templates/review-rules/react.md) and [spring](templates/review-rules/spring.md).
 
 ## `docs/`
-- **[flow.svg](docs/flow.svg)**: flow diagram.
+- **[flow.svg](docs/flow.svg)**: map of the kit. Top: start → plan → run the phase → PR → review → merge, with the subagents and where you decide. Bottom: the skills used outside that flow, by purpose.
 - **[frontend-audit-flow.svg](docs/frontend-audit-flow.svg)**: how an agent uses `frontend-audit`: setup with `--agent`, the triggers, `brief` → implement → `check` (loop on FAIL) → PR.
 - **[ui-tour-flow.svg](docs/ui-tour-flow.svg)**: how to use `ui-tour`: setup and login check → discover → review `screens.json` → capture → gallery → `figma` (package, your yes, page with a card per screen and prototype links).
 - **[repo-consistency-flow.svg](docs/repo-consistency-flow.svg)**: how `repo-consistency` works: you pass the repos (and `--internal`/`--exclude`) → resolve → `collect.cjs` writes the matrix → check the flagged rows → decide the standard (safety, your words, a written rule, the majority, else a question) → report → after your yes, the standard, configs and fixes per repo on new branches.

@@ -1,95 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="700" viewBox="0 0 820 700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <defs>
-    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/>
-    </marker>
-  </defs>
-
-  <rect x="0" y="0" width="820" height="700" rx="10" fill="#ffffff"/>
-
-  <text x="28" y="40" font-size="17" font-weight="700" fill="#1f2328">agentic-workflows flow — from project to merge</text>
-  <text x="28" y="62" font-size="12.5" fill="#57606a">blue = skill from this repo · green = always human · * opus when available, else sonnet + xhigh</text>
-
-  <!-- 1 -->
-  <g>
-    <rect x="28" y="84" width="360" height="56" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="48" y="107" font-size="13.5" font-weight="600" fill="#1f2328">1 · Think through the project</text>
-    <text x="48" y="126" font-size="11.5" fill="#57606a">context, stack, review rules</text>
-  </g>
-  <text x="410" y="107" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/init</text>
-  <text x="410" y="126" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/project-skill-bootstrap</text>
-  <line x1="64" y1="140" x2="64" y2="162" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
-
-  <!-- 2 -->
-  <g>
-    <rect x="28" y="162" width="360" height="56" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="48" y="185" font-size="13.5" font-weight="600" fill="#1f2328">2 · Create the plan</text>
-    <text x="48" y="204" font-size="11.5" fill="#57606a">docs/PLAN.md in phases · architect (opus*)</text>
-  </g>
-  <text x="410" y="185" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/plan-create "&lt;goal&gt;"</text>
-  <text x="410" y="204" font-size="11.5" fill="#57606a">reads the repo before proposing phases</text>
-  <line x1="64" y1="218" x2="64" y2="240" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
-
-  <!-- 3 -->
-  <g>
-    <rect x="28" y="240" width="360" height="56" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="48" y="263" font-size="13.5" font-weight="600" fill="#1f2328">3 · Review the phases</text>
-    <text x="48" y="282" font-size="11.5" fill="#57606a">scope, definition of done, dependencies</text>
-  </g>
-  <text x="410" y="263" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/plan-create --dry-run</text>
-  <text x="410" y="282" font-size="11.5" fill="#57606a">nothing is saved without approval</text>
-  <line x1="64" y1="296" x2="64" y2="318" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
-
-  <!-- 4 -->
-  <g>
-    <rect x="28" y="318" width="360" height="56" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="48" y="341" font-size="13.5" font-weight="600" fill="#1f2328">4 · Classify phase → model + effort</text>
-    <text x="48" y="360" font-size="11.5" fill="#57606a">phase-planner splits into tasks, scores</text>
-  </g>
-  <text x="410" y="341" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/run-phase 3 --dry-run</text>
-  <text x="410" y="360" font-size="11.5" fill="#57606a">volume → model · reasoning → effort</text>
-  <line x1="64" y1="374" x2="64" y2="396" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
-
-  <!-- 5 -->
-  <g>
-    <rect x="28" y="396" width="360" height="56" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="48" y="419" font-size="13.5" font-weight="600" fill="#1f2328">5 · Run the phase</text>
-    <text x="48" y="438" font-size="11.5" fill="#57606a">parallel batches, 1 worktree per task</text>
-  </g>
-  <text x="410" y="419" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/run-phase 3</text>
-  <text x="410" y="438" font-size="11.5" fill="#57606a">implementer-fast / implementer / architect</text>
-  <line x1="64" y1="452" x2="64" y2="474" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
-
-  <!-- 6 -->
-  <g>
-    <rect x="28" y="474" width="360" height="56" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="48" y="497" font-size="13.5" font-weight="600" fill="#1f2328">6 · Open PR</text>
-    <text x="48" y="516" font-size="11.5" fill="#57606a">1 task = 1 branch = 1 PR</text>
-  </g>
-  <text x="410" y="497" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/pr-create</text>
-  <text x="410" y="516" font-size="11.5" fill="#57606a">already called by /run-phase</text>
-  <line x1="64" y1="530" x2="64" y2="552" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
-
-  <!-- 7 -->
-  <g>
-    <rect x="28" y="552" width="360" height="56" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
-    <text x="48" y="575" font-size="13.5" font-weight="600" fill="#1f2328">7 · Review PR</text>
-    <text x="48" y="594" font-size="11.5" fill="#57606a">project standards + correctness bugs</text>
-  </g>
-  <text x="410" y="575" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/pr-review 123</text>
-  <text x="410" y="594" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">/code-review high --comment</text>
-  <line x1="64" y1="608" x2="64" y2="630" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
-
-  <!-- 8 -->
-  <g>
-    <rect x="28" y="630" width="360" height="56" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
-    <text x="48" y="653" font-size="13.5" font-weight="600" fill="#1f2328">8 · Merge</text>
-    <text x="48" y="672" font-size="11.5" fill="#57606a">and mark the phase done in the plan</text>
-  </g>
-  <text x="410" y="653" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#57606a">gh pr merge</text>
-  <text x="410" y="672" font-size="11.5" fill="#1a7f37">merge is always human</text>
-
-  <!-- loop -->
-  <path d="M 388 658 C 780 658 790 346 790 346 C 790 346 600 346 390 346" fill="none" stroke="#8b949e" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arw)"/>
-  <text x="716" y="505" font-size="11.5" fill="#57606a" transform="rotate(-90 716 505)">next phase</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="1010" viewBox="0 0 1020 1010" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>agentic-workflows: from idea to merge, and the skills around it</title>
+<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/></marker></defs>
+<rect width="1020" height="1010" rx="10" fill="#ffffff"/>
+<text x="28" y="38" font-size="17" fill="#1f2328" font-weight="700">agentic-workflows — from idea to merge, and the skills around it</text>
+<text x="28" y="60" font-size="12.5" fill="#57606a">blue = skill · yellow = subagent · green = you decide · gray = file · * opus when available, else sonnet + xhigh</text>
+<text x="28" y="92" font-size="12" fill="#1f2328" font-weight="700">1 · START — pick one</text>
+<rect x="28" y="104" width="300" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="44" y="127" font-size="13.5" fill="#1f2328" font-weight="600">Jira ticket</text>
+<text x="44" y="147" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/jira-plan &lt;KEY&gt;</text>
+<text x="44" y="165" font-size="11.5" fill="#57606a">reads the ticket and its subtasks</text>
+<rect x="350" y="104" width="300" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="366" y="127" font-size="13.5" fill="#1f2328" font-weight="600">New project</text>
+<text x="366" y="147" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/project-start &quot;&lt;idea&gt;&quot;</text>
+<text x="366" y="165" font-size="11.5" fill="#57606a">interview, stack, skeleton, rules</text>
+<rect x="672" y="104" width="300" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="688" y="127" font-size="13.5" fill="#1f2328" font-weight="600">Existing code</text>
+<text x="688" y="147" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/project-skill-bootstrap</text>
+<text x="688" y="165" font-size="11.5" fill="#57606a">CLAUDE.md + review-rules.md</text>
+<polyline points="500,178 500,216" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polyline points="822,178 822,216" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polyline points="178,178 178,312" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="350" y="216" width="622" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="366" y="239" font-size="13.5" fill="#1f2328" font-weight="600">2 · Plan</text>
+<text x="366" y="259" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/plan-create &quot;&lt;goal&gt;&quot;   (--dry-run shows it without writing)</text>
+<text x="366" y="277" font-size="11.5" fill="#57606a">architect (opus*) reads the repo and proposes phases; nothing is saved without your yes</text>
+<polyline points="661,290 661,312" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="28" y="312" width="944" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="44" y="337" font-size="13" fill="#1f2328" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">docs/PLAN.md</text>
+<text x="160" y="337" font-size="11.5" fill="#57606a">phases with goal, scope, files, done criteria and open questions; one Jira key per phase when it came from Jira</text>
+<rect x="28" y="376" width="944" height="220" rx="8" fill="#ffffff" stroke="#54aeff"/>
+<polyline points="178,352 178,412" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="196" y="399" font-size="13.5" fill="#1f2328" font-weight="600">3 · Run the phase</text>
+<text x="326" y="399" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/run-phase &lt;n&gt;   (--dry-run stops at the table)</text>
+<rect x="48" y="412" width="262" height="164" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="64" y="436" font-size="13" fill="#1f2328" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">phase-planner</text>
+<text x="292" y="436" font-size="11" fill="#57606a" text-anchor="end">opus*</text>
+<text x="64" y="460" font-size="11.5" fill="#57606a">splits the phase into tasks</text>
+<text x="64" y="481" font-size="11.5" fill="#57606a">volume → model</text>
+<text x="64" y="502" font-size="11.5" fill="#57606a">reasoning → effort</text>
+<text x="64" y="523" font-size="11.5" fill="#57606a">no shared files → same batch</text>
+<text x="64" y="544" font-size="11.5" fill="#57606a">shared files → one after another</text>
+<polyline points="310,494 344,494" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="344" y="448" width="190" height="92" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="360" y="472" font-size="13" fill="#1f2328" font-weight="600">You approve the table</text>
+<text x="360" y="493" font-size="11.5" fill="#57606a">change a model or effort</text>
+<text x="360" y="512" font-size="11.5" fill="#57606a">see the branches and PRs</text>
+<polyline points="534,494 554,494" fill="none" stroke="#8b949e" stroke-width="1.5"/><polyline points="554,436 554,552" fill="none" stroke="#8b949e" stroke-width="1.5"/>
+<rect x="574" y="412" width="378" height="48" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="590" y="432" font-size="12.5" fill="#1f2328" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">implementer-fast</text>
+<text x="936" y="432" font-size="11" fill="#57606a" text-anchor="end">haiku</text>
+<text x="590" y="450" font-size="11.5" fill="#57606a">mechanical: renames, boilerplate, config</text>
+<polyline points="554,436 574,436" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="574" y="470" width="378" height="48" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="590" y="490" font-size="12.5" fill="#1f2328" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">implementer</text>
+<text x="936" y="490" font-size="11" fill="#57606a" text-anchor="end">sonnet</text>
+<text x="590" y="508" font-size="11.5" fill="#57606a">standard feature, test first</text>
+<polyline points="554,494 574,494" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="574" y="528" width="378" height="48" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="590" y="548" font-size="12.5" fill="#1f2328" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">architect → implementer</text>
+<text x="936" y="548" font-size="11" fill="#57606a" text-anchor="end">opus* → sonnet</text>
+<text x="590" y="566" font-size="11.5" fill="#57606a">writes the spec, sonnet implements it</text>
+<polyline points="554,552 574,552" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<polyline points="178,596 178,632" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<text x="190" y="618" font-size="11.5" fill="#57606a">parallel: 1 worktree per task, or per ticket (Git conventions in CLAUDE.md) · red tests go back to the agent, then up one level</text>
+<rect x="28" y="632" width="290" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="44" y="655" font-size="13.5" fill="#1f2328" font-weight="600">4 · Pull request</text>
+<text x="44" y="675" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/pr-create</text>
+<text x="44" y="693" font-size="11.5" fill="#57606a">1 per task or per ticket · run-phase calls it</text>
+<polyline points="318,669 340,669" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="340" y="632" width="330" height="74" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="356" y="655" font-size="13.5" fill="#1f2328" font-weight="600">5 · Review</text>
+<text x="356" y="675" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/pr-review &lt;n&gt;  +  /code-review high</text>
+<text x="356" y="693" font-size="11.5" fill="#57606a">project rules + correctness bugs</text>
+<polyline points="670,669 692,669" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arw)"/>
+<rect x="692" y="632" width="280" height="74" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="708" y="655" font-size="13.5" fill="#1f2328" font-weight="600">6 · Merge</text>
+<text x="708" y="675" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gh pr merge</text>
+<text x="708" y="693" font-size="11.5" fill="#57606a">always you · then close the phase</text>
+<polyline points="972,669 996,669 996,332 974,332" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arw)"/>
+<text x="1010" y="500" font-size="11.5" fill="#57606a" text-anchor="middle" transform="rotate(-90 1010 500)">next phase</text>
+<line x1="28" y1="734" x2="972" y2="734" stroke="#d0d7de"/>
+<text x="28" y="760" font-size="12" fill="#1f2328" font-weight="700">AROUND THE FLOW — run on their own, when the work asks for them</text>
+<rect x="28" y="774" width="227" height="196" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="42" y="797" font-size="13" fill="#1f2328" font-weight="600">Front end</text>
+<text x="42" y="820" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/frontend-audit</text>
+<text x="42" y="836" font-size="11" fill="#57606a">brief before, check after a task</text>
+<text x="42" y="858" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/frontend-component</text>
+<text x="42" y="874" font-size="11" fill="#57606a">React component + tests + a11y</text>
+<text x="42" y="896" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/threejs-design</text>
+<text x="42" y="912" font-size="11" fill="#57606a">look and UX of 3D screens</text>
+<text x="42" y="934" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/ui-tour</text>
+<text x="42" y="950" font-size="11" fill="#57606a">screenshots of every screen</text>
+<rect x="267" y="774" width="227" height="196" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="281" y="797" font-size="13" fill="#1f2328" font-weight="600">Migrations</text>
+<text x="281" y="820" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/react-17-migration</text>
+<text x="281" y="836" font-size="11" fill="#57606a">React 16 → 17 in a worktree</text>
+<text x="281" y="858" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/amplitude-migration</text>
+<text x="281" y="874" font-size="11" fill="#57606a">Heap + Optimizely → Amplitude</text>
+<rect x="506" y="774" width="227" height="196" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="520" y="797" font-size="13" fill="#1f2328" font-weight="600">Across repos</text>
+<text x="520" y="820" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/repo-consistency</text>
+<text x="520" y="836" font-size="11" fill="#57606a">where conventions drift apart</text>
+<text x="520" y="858" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/memory-sync</text>
+<text x="520" y="874" font-size="11" fill="#57606a">same rules in every memory</text>
+<rect x="745" y="774" width="227" height="196" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="759" y="797" font-size="13" fill="#1f2328" font-weight="600">Docs and upkeep</text>
+<text x="759" y="820" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/highway-docs</text>
+<text x="759" y="836" font-size="11" fill="#57606a">Markdown → 3D service map</text>
+<text x="759" y="858" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/housekeeping</text>
+<text x="759" y="874" font-size="11" fill="#57606a">sessions, history, worktrees</text>
+<text x="28" y="993" font-size="12" fill="#57606a">Lost? /project-start without an argument reads docs/WORKFLOW.md and tells you the next command.</text>
 </svg>

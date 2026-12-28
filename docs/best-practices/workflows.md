@@ -11,10 +11,12 @@ docs/PLAN.md  ──/run-phase N──▶ phase-planner (opus)
 ```
 
 ## 2. Front-end feature
-1. `/frontend-component <Name>` — reads neighboring components, follows the pattern.
-2. Test (Testing Library) before the implementation.
-3. Check a11y and states (loading / empty / error).
-4. `/pr-create`.
+1. `/frontend-audit brief "<task>"` — does it need UI, and which points, files and examples.
+2. `/frontend-component <Name>` — reads neighboring components, follows the pattern.
+3. Test (Testing Library) before the implementation.
+4. Check a11y and states (loading / empty / error).
+5. `/frontend-audit check` — fix every FAIL.
+6. `/pr-create`.
 
 ## 3. Reviewing someone else's PR (work)
 1. `/pr-review 123` — reads the project's `.claude/review-rules.md`.
@@ -22,8 +24,9 @@ docs/PLAN.md  ──/run-phase N──▶ phase-planner (opus)
 3. You decide what to post (`--comment` only with your confirmation).
 
 ## 4. New project
-1. Copy `templates/project/.claude` into the repo.
-2. `/project-skill-bootstrap` — generates `review-rules.md` and `CLAUDE.md` from the code.
+1. From scratch: `/project-start "<idea>"` — interview, stack, skeleton, rules and `docs/WORKFLOW.md`.
+   Existing code: `/project-skill-bootstrap` — generates `review-rules.md` and `CLAUDE.md` from the code.
+2. `/plan-create "<goal>"`, then `/run-phase 1 --dry-run`.
 3. Commit `.claude/` to the repo so the team uses it too.
 
 ## Hygiene
