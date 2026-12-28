@@ -23,7 +23,8 @@ they go in `ui-tour/.env` (see the end).
     { "name": "desktop", "width": 1440, "height": 900 },
     { "name": "mobile", "width": 390, "height": 844, "mobile": true }
   ],
-  "crawl": { "start": ["/"], "maxPages": 80, "maxDepth": 4, "perPattern": 1, "include": [], "exclude": [] },
+  "devices": { "desktop": ["^/admin"], "mobile": ["^/m/"] },
+  "crawl": { "start": ["/"], "viewport": null, "maxPages": 80, "maxDepth": 4, "perPattern": 1, "include": [], "exclude": [] },
   "ready": { "networkIdleMs": 8000, "selector": null, "hidden": ["[aria-busy='true']"],
              "hiddenTimeoutMs": 15000, "settleMs": 500, "timeoutMs": 30000 },
   "mask": [],
@@ -59,6 +60,8 @@ The setup project logs in once per run and saves the session (cookies + localSto
 | `form` | opens `loginPath`, fills user and password, clicks submit | `loginPath`, `user`, `password`, `submit` (selectors, see below) |
 | `api` | POSTs the credentials; the response sets the cookie | `url`, `format` (`json` \| `form`), `body` with `$USER` / `$PASSWORD` placeholders (default `{ "username": "$USER", "password": "$PASSWORD" }`) |
 | `cookie` | adds the cookies from `UI_TOUR_COOKIE` (a `Cookie:` header value copied from a logged-in browser) | `cookieUrl` (default `baseURL`) or `domain` |
+| `manual` | you log in by hand in a window (`npm run login:manual`), for SSO, MFA or captcha; the session is reused until it expires | — |
+| `state` | reuses the session file (Playwright `storageState`) of another project, such as a QA repo | `statePath`, relative to `ui-tour/` (`../../qa/.auth/user.json`) |
 | `none` | public app | — |
 
 Common fields:
@@ -66,7 +69,11 @@ Common fields:
   "redirected to login" (expired session or missing permission).
 - `cookieName`: after login, setup fails if this cookie was not created (lists the names it saw,
   never values).
-- `check`: page opened after login to prove the session works (default: first `crawl.start`).
+- `check`: page opened after login to prove the session works (default: first `crawl.start`). Must be a
+  page that needs login: `manual` takes staying on it as logged in.
+
+The session covers cookies, localStorage and sessionStorage. The file used by `state` has no
+sessionStorage: an app that keeps its token there needs `form` or `manual`.
 
 Selectors (`user`, `password`, `submit`, `ready.selector`, `mask`): any Playwright selector (`#id`,
 CSS, `text=Entrar`, `role=button[name="Entrar"]`) or the shortcuts `label=<text>`,
@@ -74,15 +81,27 @@ CSS, `text=Entrar`, `role=button[name="Entrar"]`) or the shortcuts `label=<text>
 password and submit inputs.
 
 SSO with a redirect to another host (Keycloak, Azure AD): `form` still works when the test user
-logs in with a plain form there; set `loginPath` to the app's own entry route. With MFA, use `cookie`.
+logs in with a plain form there; set `loginPath` to the app's own entry route. With MFA, use `manual`.
 
 ## viewports
 One capture project per viewport (`capture-desktop`, `capture-mobile`). `mobile: true` turns on
-touch and the mobile viewport meta; `scale` sets the device scale factor (default 1).
+touch and the mobile viewport meta; `scale` sets the device scale factor (default 1). A viewport
+counts as mobile when `mobile` is true, else as desktop; `device` overrides that (a tablet:
+`"mobile": true, "device": "desktop"`).
+
+## devices
+Which screens exist on one device only. Each list has regexes tested on the route (`pattern`):
+`"mobile": ["^/m/"]` captures those only on mobile viewports. In `screens.json`, `device` decides for
+one screen: `both`, `desktop`, `mobile`, or `auto` (follow these rules; no rule → both).
+The gallery shows a badge and a filter (all, desktop + mobile, desktop only, mobile only) when there is
+more than one kind, next to the filter of which screenshots to show. After a change, `npm run gallery`
+refreshes it without capturing again.
 
 ## crawl
 - `start`: first pages (paths from the origin, e.g. `["/app/"]` for an app under `/app`). Hash
   routers (`/#/users`) are detected from the links.
+- `viewport`: name of the viewport the crawl uses (default: the first). Set it to the mobile one when
+  the mobile menu links to screens the desktop does not; a second discover only adds to the first.
 - `maxPages` / `maxDepth`: limits of the crawl. `perPattern`: pages visited per route pattern
   (`/users/1` and `/users/2` are both `/users/:id`), so a list with 500 rows costs one visit.
 - `include`: regexes; when set, only matching paths are followed. `exclude`: extra regexes to skip.
@@ -138,9 +157,12 @@ Written by discover, edited by you. One entry per route pattern:
 
 ```json
 { "id": "users-id", "name": "User detail", "path": "/users/42", "pattern": "/users/:id",
-  "source": "crawl", "skip": false, "note": "" }
+  "device": "auto", "source": "crawl", "skip": false, "note": "" }
 ```
 
+- `device`: `auto`, `both`, `desktop` or `mobile` (see devices).
+- A nested route whose parent path could not be read from the source comes as `skip: true` with only its
+  own part in `pattern`: put the full URL in `path`.
 - `id` names the files (`shots/users-id@desktop.png`) and the test (`--grep users-id`).
 - `source`: `crawl` (reached by a link), `static` (only in the source), `test` (only in a unit test
   or story), or anything you like for entries you add by hand.
@@ -163,10 +185,10 @@ Variables already set in the shell win over the file.
 ## Output
 ```
 ui-tour/
-  package.json                 its own Playwright project: npm run login | discover | capture | figma | gallery
+  package.json                 its own Playwright project: npm run login | login:manual | discover | capture | open | check | figma | gallery
   tsconfig.json                keeps the host's TypeScript settings away from the tour files
   node_modules/                Playwright for the tour only (git-ignored)
-  .auth/<target>.json          session (git-ignored)
+  .auth/<target>.json          session (git-ignored); <target>.session.json holds the sessionStorage, if any
   routes.json                  routes from the source and its unit tests (scripts/routes.cjs)
   screens.json                 screens to capture (commit it)
   out/discover.md              last crawl report
