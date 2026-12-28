@@ -10,10 +10,11 @@ import tour from './lib.cjs';
 const c = tour.config();
 tour.runId(); // shared with the workers through the environment
 const storageState = tour.statePath();
-const first = c.viewports[0];
+const crawl = c.viewports.find((v: any) => v.name === c.crawl.viewport) || c.viewports[0];
 
 export default defineConfig({
   testDir: '.',
+  testIgnore: ['**/out/**', '**/node_modules/**'],
   outputDir: './out/test-results',
   timeout: 60_000,
   fullyParallel: true,
@@ -38,7 +39,7 @@ export default defineConfig({
       name: 'discover',
       testMatch: /discover\.tour\.ts$/,
       dependencies: ['setup'],
-      use: { storageState, viewport: { width: first.width, height: first.height } },
+      use: { storageState, viewport: { width: crawl.width, height: crawl.height }, isMobile: !!crawl.mobile, hasTouch: !!crawl.mobile },
     },
     ...c.viewports.map((v: any) => ({
       name: 'capture-' + v.name,

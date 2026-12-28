@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
- * Static route list of a React front end, for ui-tour: react-router <Route path>, route objects
- * (`path: '...'` in files that import a router), route constants in route/path/url/nav/menu files,
+ * Static route list of a React front end, for ui-tour: react-router <Route path> and route objects
+ * (`path: '...'` in files that import a router), nested ones joined to their parents, route constants in route/path/url/nav/menu files,
  * and Next.js pages/ and app/ folders. Then the unit tests and stories: the URLs a screen is
  * rendered at (initialEntries, history.push, { route: '/x' }), its headings and the API calls they
  * mock (msw, axios-mock-adapter, fetch-mock, nock), linked to a route by URL or by the page
@@ -47,16 +47,13 @@ walk(APP, SKIP_DIRS).forEach(function (abs) {
   const importsRouter = /react-router|@reach\/router|wouter|@tanstack\/react-router/.test(text);
   const routeFile = /(route|path|url|nav|menu|link)/i.test(path.basename(rel));
   const lines = text.split(/\r?\n/);
+  jsxRoutes(text).forEach(function (n) { add(n.path, rel + ':' + n.line, 'jsx', n.guarded, componentIn(n.attrs)); });
+  if (importsRouter) objectRoutes(text).forEach(function (n) { add(n.path, rel + ':' + n.line, 'object', false, componentIn(n.attrs)); });
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
     const at = rel + ':' + (i + 1);
-    let m = line.match(/<\w*Route\b[^>]*\bpath\s*=\s*\{?\s*["'`]([^"'`]+)["'`]/);
-    if (m) { add(m[1], at, 'jsx', /<(?:Private|Protected|Auth|Guarded)\w*Route\b/.test(line), componentNear(lines, i)); continue; }
-    if (importsRouter) {
-      m = line.match(/^\s*path\s*:\s*["'`]([^"'`]+)["'`]/);
-      if (m) { add(m[1], at, 'object', false, componentNear(lines, i)); continue; }
-    }
+    if (/<\w*Route\b/.test(line) || (importsRouter && /\bpath\s*:\s*["'`]/.test(line))) continue;
     if (routeFile) {
       const re = /\b[A-Za-z_$][\w$]*\s*[:=]\s*["'`](\/[^"'`\s]*)["'`]/g;
       let e;
@@ -125,14 +122,98 @@ function add(p, at, kind, guarded, component) {
   found[key] = r;
   counts[kind] = (counts[kind] || 0) + 1;
 }
-// The page component of a route: element={<Users />}, component={Users}, element: <Users />, on the
-// route's line or the next 3 (until another path). Guards and layouts around it are skipped.
-function componentNear(lines, i) {
-  let window = lines[i];
-  for (let k = i + 1; k < Math.min(lines.length, i + 4); k++) {
-    if (/\bpath\s*[:=]/.test(lines[k])) break;
-    window += ' ' + lines[k];
+// <Route> tags as a tree, so a tag split over several lines counts and a nested path gets its parents'.
+function jsxRoutes(source) {
+  const blank = function (c) { return c.replace(/[^\n]/g, ' '); };
+  const text = source.replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, blank).replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, blank).replace(/^[ \t]*\/\/.*$/gm, blank);
+  const nodes = [];
+  const stack = [];
+  const re = /<(\/?)(\w*Route)\b/g;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m[1]) {
+      const at = stack.map(function (n) { return n.tag; }).lastIndexOf(m[2]);
+      if (at >= 0) stack.length = at;
+      continue;
+    }
+    // End of the tag: the first ">" outside braces and strings.
+    const from = re.lastIndex;
+    let i = from;
+    let depth = 0;
+    let quote = '';
+    let top = ''; // the attributes, with whatever is inside braces blanked unless it belongs to path=
+    let keep = false;
+    for (; i < text.length; i++) {
+      const ch = text[i];
+      if (quote) { if (ch === quote || (ch === '\n' && quote !== '`')) quote = ''; }
+      else if (ch === '"' || ch === '`' || ch === "'") quote = ch;
+      else if (ch === '{') { if (!depth) keep = /\bpath\s*=\s*$/.test(top); depth++; }
+      else if (ch === '}') depth--;
+      else if (ch === '>' && !depth) break;
+      top += depth && !keep ? ' ' : ch;
+    }
+    const node = { tag: m[2], parent: stack[stack.length - 1] || null, paths: [], attrs: text.slice(from, i),
+      line: text.slice(0, m.index).split('\n').length, guarded: /^(Private|Protected|Auth|Guarded)/.test(m[2]) };
+    const p = top.match(/(?:^|\s)path\s*=\s*(?:(["'])(.*?)\1|\{([^}]*)\})/);
+    if (p) node.paths = p[1] ? [p[2]] : (p[3].match(/(["'`])[^"'`]*\1/g) || []).map(function (x) { return x.slice(1, -1); });
+    nodes.push(node);
+    if (text[i - 1] !== '/') stack.push(node);
   }
+  return fullPaths(nodes);
+}
+// Route objects ({ path, children: [{ path }] }) as a tree of braces.
+function objectRoutes(text) {
+  const nodes = [];
+  const stack = [];
+  const key = /path\s*:\s*(["'`])([^"'`\n]*)\1/y;
+  let line = 1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '\n') line++;
+    else if (ch === '/' && text[i + 1] === '/') { while (i + 1 < text.length && text[i + 1] !== '\n') i++; }
+    else if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      const stop = end < 0 ? text.length : end + 1;
+      line += text.slice(i, stop).split('\n').length - 1;
+      i = stop;
+    }
+    else if (ch === '{') { const n = { parent: stack[stack.length - 1] || null, paths: [], line: line }; nodes.push(n); stack.push(n); }
+    else if (ch === '}') stack.pop();
+    else if (ch === 'p' && stack.length && !/[\w$.]/.test(text[i - 1] || '')) {
+      key.lastIndex = i;
+      const m = key.exec(text);
+      if (m) { const n = stack[stack.length - 1]; n.paths = [m[2]]; n.line = line; n.attrs = text.slice(key.lastIndex, key.lastIndex + 300).split(/\bpath\s*:/)[0]; i = key.lastIndex - 1; }
+    } else if (ch === '"' || ch === "'" || ch === '`') {
+      for (i++; i < text.length && text[i] !== ch; i++) {
+        if (text[i] === '\\') i++;
+        else if (text[i] === '\n') { line++; if (ch !== '`') break; }
+      }
+    }
+  }
+  return fullPaths(nodes);
+}
+function fullPaths(nodes) {
+  const out = [];
+  nodes.forEach(function (n) {
+    n.paths.forEach(function (own) {
+      if (!own || own.indexOf('${') >= 0) return;
+      let p = own;
+      let up = n.parent;
+      if (own === '*' && up) return; // the "not found" child of a layout
+      while (up && p.charAt(0) !== '/') {
+        const base = (up.paths[0] || '').replace(/\/?\*?$/, '');
+        if (up.paths[0] === '/') p = '/' + p;
+        else if (base) p = base + '/' + p;
+        up = up.parent;
+      }
+      out.push({ path: p, line: n.line, guarded: n.guarded, attrs: n.attrs || '' });
+    });
+  });
+  return out;
+}
+// The page component of a route: element={<Users />}, component={Users}, element: <Users />.
+// Guards and layouts around it are skipped.
+function componentIn(window) {
   const el = window.match(/\belement\s*[=:]\s*\{?([\s\S]*)/);
   if (el) {
     const tags = (el[1].match(/<\s*([A-Z][\w.]*)/g) || []).map(function (t) { return t.replace(/<\s*/, ''); });

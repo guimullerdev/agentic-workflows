@@ -13,9 +13,12 @@ if (!all) {
 } else {
   all.forEach((s: any, order: number) => {
     if (s.skip || !s.path) return;
-    test(s.id, async ({ page }, info) => {
+    const device = tour.deviceOf(s);
+    test(s.id, async ({ page, context }, info) => {
       const viewport = info.project.name.replace(/^capture-/, '');
       const vpIndex = c.viewports.findIndex((v: any) => v.name === viewport);
+      test.skip(!tour.onDevice(device, c.viewports[vpIndex]), device + ' only');
+      await tour.restoreSession(context);
       const log = { console: [] as string[], pageErrors: [] as string[], failed: [] as any[], api: {} as Record<string, any> };
 
       page.on('console', (m) => {
@@ -85,7 +88,7 @@ if (!all) {
       }
 
       tour.writeJson(tour.resultPath(s.id, viewport), {
-        id: s.id, name: s.name || '', path: s.path, pattern: s.pattern, order, viewport, vpIndex,
+        id: s.id, name: s.name || '', path: s.path, pattern: s.pattern, order, viewport, vpIndex, device,
         target: c.target.name, baseURL: c.target.baseURL,
         finalRoute: where.display, onLogin: where.onLogin && !tour.isLoginRoute(s.pattern || ''), offApp: where.offApp,
         httpStatus, error, shotError, ready, cropped,

@@ -6,7 +6,8 @@ import tour from './lib.cjs';
 
 const c = tour.config();
 
-test('discover', async ({ page }) => {
+test('discover', async ({ page, context }) => {
+  await tour.restoreSession(context);
   const cr = c.crawl;
   test.setTimeout(Math.max(180_000, cr.maxPages * 40_000));
   const statics = tour.staticRoutes();
@@ -89,7 +90,7 @@ test('discover', async ({ page }) => {
 
   const merge = tour.mergeScreens(tour.screens() || [], visited, statics, hashSeen, lost);
   tour.writeJson(path.join(tour.DIR, 'screens.json'), {
-    about: 'ui-tour screens, one per route pattern. Edit name / path / skip / note freely: discover keeps existing entries and only appends.',
+    about: 'ui-tour screens, one per route pattern. Edit name / path / device (auto | both | desktop | mobile) / skip / note freely: discover keeps existing entries and only appends.',
     screens: merge.screens,
   });
   // A content link that most pages share is global navigation too (apps without nav landmarks).

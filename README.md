@@ -135,6 +135,9 @@ you whether the front's tsconfig, ESLint or git would see the folder. Then:
 /ui-tour discover            # crawls the links logged in (never clicks) → ui-tour/screens.json (edit names, skip)
 /ui-tour capture             # one screenshot per screen × viewport → gallery + summary.md (problems, API calls)
 /ui-tour capture --target stage
+/ui-tour open users-id       # that screen in a real browser, already logged in
+/ui-tour check               # validates the config and screens.json (desktop/mobile per screen, missing routes)
+/ui-tour update              # brings an existing ui-tour/ up to the current skill version
 /ui-tour figma               # after your yes: a Figma page with a card per screen (screenshots, route, problems, links)
 ```
 

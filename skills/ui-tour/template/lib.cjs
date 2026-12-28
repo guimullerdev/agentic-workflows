@@ -15,8 +15,9 @@ const DEFAULTS = {
   defaultTarget: null,
   auth: { mode: 'none' },
   viewports: [{ name: 'desktop', width: 1440, height: 900 }],
-  crawl: { start: ['/'], maxPages: 80, maxDepth: 4, perPattern: 1, include: [], exclude: [] },
+  crawl: { start: ['/'], viewport: null, maxPages: 80, maxDepth: 4, perPattern: 1, include: [], exclude: [] },
   ready: { networkIdleMs: 8000, selector: null, hidden: ["[aria-busy='true']"], hiddenTimeoutMs: 15000, settleMs: 500, timeoutMs: 30000 },
+  devices: {},
   mask: [],
   fullPage: true,
   freezeTime: null,
@@ -79,6 +80,45 @@ function secret(key) {
 }
 
 function statePath() { return path.join(DIR, '.auth', slug(config().target.name) + '.json'); }
+// sessionStorage is not part of Playwright's storageState: kept next to it, for apps with the token there.
+function sessionPath() { return statePath().replace(/\.json$/, '.session.json'); }
+
+async function saveSession(context, page) {
+  fs.mkdirSync(path.dirname(statePath()), { recursive: true });
+  await context.storageState({ path: statePath() });
+  const s = await page.evaluate(function () { return { origin: location.origin, items: Object.assign({}, sessionStorage) }; }).catch(function () { return null; });
+  if (s && s.origin === config().origin && Object.keys(s.items).length) writeJson(sessionPath(), s);
+  else fs.rmSync(sessionPath(), { force: true });
+}
+async function restoreSession(context) {
+  const s = readJson(sessionPath(), null);
+  if (!s) return;
+  await context.addInitScript(function (saved) {
+    if (location.origin !== saved.origin) return;
+    Object.keys(saved.items).forEach(function (k) { if (sessionStorage.getItem(k) === null) sessionStorage.setItem(k, saved.items[k]); });
+  }, s);
+}
+
+// --- devices ----------------------------------------------------------------------------------
+// Which devices a screen exists on: its own `device` in screens.json, else the `devices` rules of the
+// config (regexes on the route), else both.
+
+const DEVICES = ['auto', 'both', 'desktop', 'mobile'];
+function viewportDevice(v) { return v.device || (v.mobile ? 'mobile' : 'desktop'); }
+function deviceOf(s, cfg) {
+  if (s.device && s.device !== 'auto' && DEVICES.indexOf(s.device) >= 0) return s.device;
+  const rules = (cfg || config()).devices || {};
+  const hit = ['desktop', 'mobile'].filter(function (d) {
+    return (rules[d] || []).some(function (r) { return new RegExp(r, 'i').test(s.pattern || s.path || ''); });
+  });
+  return hit.length === 1 ? hit[0] : 'both';
+}
+function deviceMap(list, cfg) {
+  const out = {};
+  (list || []).forEach(function (s) { out[s.id] = deviceOf(s, cfg); });
+  return out;
+}
+function onDevice(device, v) { return device === 'both' || device === viewportDevice(v); }
 
 function webServer() {
   const ws = config().target.webServer;
@@ -252,14 +292,14 @@ function mergeScreens(existing, visited, statics, hashMode, lost) {
   visited.forEach(function (v) {
     seen[v.pattern] = true;
     if (byPattern[v.pattern]) return;
-    const s = { id: uniqueId(slug(v.pattern)), name: v.heading || nameHint(v.pattern), path: v.path, pattern: v.pattern, source: 'crawl', skip: false, note: '' };
+    const s = { id: uniqueId(slug(v.pattern)), name: v.heading || nameHint(v.pattern), path: v.path, pattern: v.pattern, device: 'auto', source: 'crawl', skip: false, note: '' };
     out.push(s); byPattern[v.pattern] = s; added.push(s);
   });
   // Linked, but ended on the login page: captured too, so the gallery shows it.
   (lost || []).forEach(function (l) {
     seen[l.pattern] = true;
     if (byPattern[l.pattern]) return;
-    const s = { id: uniqueId(slug(l.pattern)), name: nameHint(l.pattern), path: l.path, pattern: l.pattern, source: 'crawl', skip: false,
+    const s = { id: uniqueId(slug(l.pattern)), name: nameHint(l.pattern), path: l.path, pattern: l.pattern, device: 'auto', source: 'crawl', skip: false,
       note: 'redirected to ' + l.display + ' during discover (no permission for the test user?)' };
     out.push(s); byPattern[l.pattern] = s; added.push(s);
   });
@@ -278,7 +318,9 @@ function mergeScreens(existing, visited, statics, hashMode, lost) {
       return;
     }
     if (!literalCount(r.path) && r.path !== '/') return;
-    const params = hasParams(r.path);
+    // "/admin/*" only says it has nested routes: the screen itself is /admin.
+    const bare = r.path.replace(/(.)\/\*$/, '$1');
+    const params = hasParams(bare);
     const excl = !params && excluded(r.path);
     const login = isLoginRoute(r.path);
     // A URL a unit test renders the screen at fills the params; its ids are test data.
@@ -289,11 +331,18 @@ function mergeScreens(existing, visited, statics, hashMode, lost) {
           : excl ? 'excluded by crawl.exclude'
             : r.kind === 'test' ? 'only in a unit test or story, not linked from any page the crawl reached'
               : 'in the source, not linked from any page the crawl reached';
-    const p = ex ? ex.path : params ? '' : r.path;
-    const s = { id: uniqueId(slug(r.path)), name: nameHint(r.path), path: p && hashMode ? '/#' + p : p, pattern: r.path,
+    const p = ex ? ex.path : params ? '' : bare;
+    const s = { id: uniqueId(slug(r.path)), name: nameHint(r.path), path: p && hashMode ? '/#' + p : p, pattern: r.path, device: 'auto',
       source: r.kind === 'test' ? 'test' : 'static', skip: (params && !ex) || excl || login, note: note, at: r.at };
     out.push(s); byPattern[r.path] = s;
     if (ex) fromTests.push(s); else if (params) needsParam.push(s); else staticOnly.push(s);
+  });
+  // A nested route whose parent path could not be read: listed, so it is not lost, unless a full path covers it.
+  (statics || []).filter(function (r) { return r.relative && literalCount(r.path); }).forEach(function (r) {
+    if (out.some(function (s) { return s.pattern === r.path || s.pattern.slice(-r.path.length - 1) === '/' + r.path; })) return;
+    const s = { id: uniqueId(slug(r.path)), name: nameHint(r.path), path: '', pattern: r.path, device: 'auto', source: 'static', skip: true,
+      note: 'nested route, parent unknown: put the full URL in path, then skip: false', at: r.at };
+    out.push(s); byPattern[r.path] = s; needsParam.push(s);
   });
   const unseen = out.filter(function (s) { return s.source === 'crawl' && !seen[s.pattern]; });
   return { screens: out, added: added, staticOnly: staticOnly, needsParam: needsParam, fromTests: fromTests, unseen: unseen };
@@ -376,7 +425,7 @@ function finishRun() {
   const dir = runDir();
   if (!fs.existsSync(path.join(dir, 'results'))) return null;
   const skipped = (screens() || []).filter(function (s) { return s.skip || !s.path; });
-  const file = require('./gallery.cjs').build(dir, { skipped: skipped, name: config().name, lang: config().lang, viewports: config().viewports });
+  const file = require('./gallery.cjs').build(dir, { skipped: skipped, name: config().name, lang: config().lang, viewports: config().viewports, devices: deviceMap(screens()), auth: config().auth.mode });
   const runs = listRuns();
   const keep = Math.max(1, config().keepRuns || 5);
   runs.slice(0, Math.max(0, runs.length - keep)).forEach(function (r) { fs.rmSync(path.join(OUT, 'runs', r), { recursive: true, force: true }); });
@@ -396,7 +445,8 @@ function writeText(p, s) { fs.mkdirSync(path.dirname(p), { recursive: true }); f
 function writeJson(p, data) { writeText(p, JSON.stringify(data, null, 2) + '\n'); }
 
 module.exports = {
-  DIR: DIR, OUT: OUT, listRuns: listRuns, config: config, secret: secret, statePath: statePath, webServer: webServer,
+  DIR: DIR, OUT: OUT, listRuns: listRuns, config: config, secret: secret, statePath: statePath, sessionPath: sessionPath, saveSession: saveSession, restoreSession: restoreSession,
+  DEVICES: DEVICES, viewportDevice: viewportDevice, deviceOf: deviceOf, deviceMap: deviceMap, onDevice: onDevice, webServer: webServer,
   locate: locate, parseCookieHeader: parseCookieHeader, fillSecrets: fillSecrets,
   parseUrl: parseUrl, whereAmI: whereAmI, isLoginRoute: isLoginRoute, excluded: excluded, included: included,
   hasParams: hasParams, patternRegex: patternRegex, generalize: generalize, staticRoutes: staticRoutes,

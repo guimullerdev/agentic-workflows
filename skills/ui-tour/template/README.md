@@ -16,13 +16,18 @@ npm run discover                             # crawl → screens.json, out/disco
 npm run capture                              # screenshots → out/index.html
 UI_TOUR_TARGET=stage npm run capture
 npx playwright test --project=capture-desktop --grep users   # one screen, one viewport
+npm run open -- users-id                     # that screen in a real browser, already logged in
+npm run login:manual                         # auth.mode manual: log in by hand (SSO, MFA)
+npm run check                                # validate config and screens.json, no browser
+npm run gallery                              # refresh the gallery after editing devices or names
 npm run figma                                # report package for Figma → out/runs/<run>/figma/
 ```
 
 - `ui-tour.config.json`: targets (demo, stage, local), login, viewports, crawl limits, readiness.
 - `routes.json`: routes read from the front source and its unit tests (example URLs, headings,
   mocked API calls), written by the skill's `scripts/routes.cjs`.
-- `screens.json`: the screens to capture. Edit `name`, `path`, `skip`, `note` freely.
+- `screens.json`: the screens to capture. Edit `name`, `path`, `skip`, `note` and `device`
+  (`auto`, `both`, `desktop`, `mobile`) freely; `devices` in the config does it for many routes.
 - `out/` (git-ignored): `discover.md`, `navigation.json`, and `runs/<run>/` with `index.html`
   (gallery), `summary.md`, `shots/`, `results/` and `figma/`.
 

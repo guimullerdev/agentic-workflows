@@ -1,13 +1,28 @@
 // Logs in once per run and saves the session (cookies + localStorage) for discover and capture.
 // Credentials come from ui-tour/.env and are never printed.
 import { test as setup } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
 import tour from './lib.cjs';
 
 const c = tour.config();
 
-setup('login', async ({ page, context }) => {
+setup('login', async ({ browser, baseURL }) => {
   const a = c.auth;
   const mode = a.mode || 'none';
+  // manual: the session a person left with `npm run login:manual`. state: the storageState file of
+  // another Playwright project (a QA repo, for example). Both are only checked and refreshed here.
+  const saved = mode === 'manual' ? tour.statePath() : mode === 'state' ? path.resolve(tour.DIR, a.statePath || '') : null;
+  if (saved && !(fs.existsSync(saved) && fs.statSync(saved).isFile())) {
+    throw new Error(mode === 'manual' ? 'ui-tour: no saved session. Run: npm run login:manual'
+      : 'ui-tour: auth.statePath does not point to a file: ' + saved);
+  }
+  const context = await browser.newContext({
+    baseURL, storageState: saved || undefined, ignoreHTTPSErrors: !!c.ignoreHTTPSErrors,
+    locale: c.locale || undefined, timezoneId: c.timezoneId || undefined,
+  });
+  if (mode === 'manual') await tour.restoreSession(context);
+  const page = await context.newPage();
 
   if (mode === 'cookie') {
     const raw = tour.secret('COOKIE');
@@ -39,8 +54,8 @@ setup('login', async ({ page, context }) => {
       await step('submit', a.submit || 'button[type=submit], input[type=submit]', (l) => l.click());
       await page.waitForURL((u: URL) => !tour.whereAmI(u.toString()).onLogin, { timeout: c.ready.timeoutMs }).catch(() => {});
     }
-  } else if (mode !== 'none') {
-    throw new Error('ui-tour: unknown auth.mode "' + mode + '" (form | api | cookie | none)');
+  } else if (mode !== 'none' && !saved) {
+    throw new Error('ui-tour: unknown auth.mode "' + mode + '" (form | api | cookie | manual | state | none)');
   }
 
   if (mode !== 'none') {
@@ -50,7 +65,8 @@ setup('login', async ({ page, context }) => {
     const where = tour.whereAmI(page.url());
     if (where.onLogin || where.offApp) {
       throw new Error('ui-tour: login did not stick: opening ' + check + ' ended at ' + where.display +
-        '. Check auth in ui-tour.config.json and the variables in ui-tour/.env (values are never printed).');
+        (mode === 'manual' ? '. The session expired: run npm run login:manual again.' : mode === 'state' ? '. The session in auth.statePath expired (log in again in that project), or the app keeps its token in sessionStorage, which that file does not have (use auth.mode "manual").' :
+        '. Check auth in ui-tour.config.json and the variables in ui-tour/.env (values are never printed).'));
     }
     if (a.cookieName) {
       const names = (await context.cookies()).map((k) => k.name);
@@ -59,5 +75,6 @@ setup('login', async ({ page, context }) => {
       }
     }
   }
-  await context.storageState({ path: tour.statePath() });
+  await tour.saveSession(context, page);
+  await context.close();
 });

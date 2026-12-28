@@ -31,6 +31,10 @@
       "mobile": true
     }
   ],
+  "devices": {
+    "desktop": [],
+    "mobile": []
+  },
   "crawl": {
     "start": [
       "/"

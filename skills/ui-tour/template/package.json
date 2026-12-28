@@ -4,6 +4,9 @@
   "description": "Screenshots of every screen, logged in, per viewport (ui-tour skill). Its own Playwright project: run the scripts from this folder.",
   "scripts": {
     "login": "playwright test --project=setup",
+    "login:manual": "node open.cjs --login",
+    "open": "node open.cjs",
+    "check": "node check.cjs",
     "discover": "playwright test --project=discover",
     "capture": "playwright test --project=capture-*",
     "figma": "node figma.cjs",
