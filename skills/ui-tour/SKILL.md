@@ -2,17 +2,17 @@
 name: ui-tour
 description: >-
   Run from the front-end repo: reads its routes and unit tests, creates `ui-tour/` there as its own
-  Playwright project (own package.json; the host's dependencies and test runner stay untouched),
-  logs into the front (deployed demo/stage, or the local dev server) with a test user, crawls the
-  links and takes a screenshot of each screen per viewport. Builds an HTML gallery and a summary of
-  what broke (redirect to login, HTTP errors, JS errors, failed API calls, endless loading) with the
-  API calls of each screen. `setup` creates the folder, `discover` writes screens.json, `capture`
-  takes the screenshots, `figma` sends a run to Figma through the Figma MCP: one page per run with a
-  summary card, a section per route group and a card per screen (screenshot per viewport, route,
-  problems, prototype links between screens). Use when the user wants screenshots of every screen, a
-  visual tour of the app, to map routes or API calls per screen, to check the UI on demo/stage, to
-  present the screens in Figma, or types /ui-tour.
-argument-hint: "setup [--dir <repo>] [--app <front source>] | discover [--target name] | capture [--target name] [--only id,id] | figma [--run <dir>] [--file <figma url>]"
+  Playwright project, logs into the front
+  (demo/stage, or the local dev server) with a test user, by hand (SSO, MFA) or with another project's
+  session, crawls the links and takes a screenshot of each screen per viewport. Builds an HTML gallery
+  with filters for desktop-only and mobile-only screens, and a summary of what broke (redirect to
+  login, HTTP and JS errors, failed API calls, endless loading). `setup` creates the folder,
+  `discover` writes screens.json, `capture` takes the screenshots, `open` opens a screen in a browser
+  already logged in, `check` validates config and screens.json, `update` upgrades an existing
+  ui-tour/, `figma` sends a run to Figma through the Figma MCP. Use when the user wants screenshots of
+  every screen, a visual tour of the app, to map routes or API calls per screen, to check the UI on
+  demo/stage, to present the screens in Figma, or types /ui-tour.
+argument-hint: "setup [--dir <repo>] [--app <front source>] | discover [--target name] | capture [--target name] [--only id,id] | open <id or path> [--viewport name] | check | update | figma [--run <dir>] [--file <figma url>]"
 ---
 
 # ui-tour
@@ -22,7 +22,7 @@ repo (`git rev-parse --show-toplevel`), normally the front end. `T` = `$R/ui-tou
 Playwright project: own `package.json`, `node_modules` and `tsconfig.json`, specs named `*.tour.ts`
 so the host's Jest/Vitest never runs them. `A` = the front source: `--app`, else `R` when its
 `package.json` has a UI framework (react, vue, angular, svelte, next), else ask once. Every command
-runs inside `T`: `npm run login | discover | capture | figma`. Target = one entry of `targets` in
+runs inside `T`: `npm run login | login:manual | discover | capture | open | check | figma`. Target = one entry of `targets` in
 `T/ui-tour.config.json`; `--target stage` becomes `UI_TOUR_TARGET=stage` before the command.
 
 ## Rules
@@ -30,7 +30,7 @@ runs inside `T`: `npm run login | discover | capture | figma`. Target = one entr
   host's or `T/.env`). The user writes them in `T/.env` (git-ignored). Report only which variable
   is missing, never a value.
 - The tour only navigates (`goto` and `<a href>` links). Besides the login form it never clicks,
-  types or submits, so it is safe on a shared demo/stage. Logout/delete-like links are excluded.
+  types or submits (in the window of `open` and `login:manual` only the user acts), so it is safe on a shared demo/stage. Logout/delete-like links are excluded.
 - Write only inside `T`; outside it, only `R/.git/info/exclude` after the user's yes. Never edit the
   host's files (package.json, lockfile, tsconfig, ESLint, test config): say what to change.
 - Install only inside `T` (`npm install` of its own package.json, the Playwright browser), after
@@ -40,8 +40,8 @@ runs inside `T`: `npm run login | discover | capture | figma`. Target = one entr
 - Answer in the user's language. Config fields: `reference/config.md`.
 
 ## setup [--dir R] [--app A]
-1. Find `R` and `A`; `node -v` (Playwright needs 18 or newer). `T/package.json` already there → a
-   re-run: keep its files and fill only what is missing.
+1. Find `R` and `A`; `node -v` (Playwright needs 18 or newer). `T/package.json` already there → run
+   `update` instead, then fill only what is missing.
 2. `node $SKILL_DIR/scripts/host-check.cjs --app $R`: dev command and port, API proxy, and whether
    the host's tsconfig, ESLint, Jest/Vitest or git would see `ui-tour/`. Keep it for steps 5 and 7.
 3. `cp -Rn $SKILL_DIR/template/ $T/` (never overwrites). No `T/ui-tour.config.json` yet → copy
@@ -49,19 +49,23 @@ runs inside `T`: `npm run login | discover | capture | figma`. Target = one entr
 4. `node $SKILL_DIR/scripts/routes.cjs --app $A --out $T/routes.json`: routes in the source, plus
    what the unit tests and stories show per route (URLs they render it at, headings, mocked API
    calls). No unit tests is fine: the crawl finds the screens anyway.
-5. Fill the config: `name`, `targets` (demo/stage `baseURL`; `local` from host-check's "local
+5. Fill the config: `name`, `devices` (when the user says which routes are desktop or mobile only), `targets` (demo/stage `baseURL`; `local` from host-check's "local
    target", with `cwd: ".."`), `defaultTarget` (demo/stage over local), `auth`, and `lang: "pt"`
    when the user writes in Portuguese. Ask for what is missing in one message. For `auth.mode:
    form`, open the login page in the built-in browser (read only, type nothing) and take
    `user`/`password`/`submit` from its labels. Session in a cookie → set `auth.cookieName` so setup
-   verifies it was created.
+   verifies it was created. SSO, MFA or captcha → `auth.mode: manual`. The user already has a
+   Playwright project that logs in (a QA repo) → `auth.mode: state` with `statePath` pointing to its
+   storageState file; never open that file.
 6. Ask once, then on a yes, inside `T`: `npm install` (Playwright for the tour only) and
    `npx playwright install chromium` (a browser download of over 100 MB). Downloads blocked, or
    Chrome already installed → skip the second and set `"channel": "chrome"`.
 7. Show host-check's "to change in the host" list. On a yes, add `ui-tour/` to `R/.git/info/exclude`
    (local to this clone), unless the user wants to commit the folder. tsconfig/ESLint lines are the
    user's to make.
-8. Ask the user to copy `T/.env.example` to `T/.env` and fill in the test user, then wait.
+8. Modes `form`, `api`, `cookie`: ask the user to copy `T/.env.example` to `T/.env` and fill in the
+   test user, then wait. Mode `manual`: tell the user a window will open for them to log in, then run
+   `npm run login:manual` in the background (it waits up to 10 minutes and closes by itself).
 9. `npm run login`. A failure names the step and never a value: adjust the config and run it again
    (at most 2 times, then report).
 
@@ -76,12 +80,16 @@ Return: `status · target · auth mode · routes: N (unit tests: X linked, Y exa
    `path from a unit test` entries → keep them when that screen exists on the target (its ids are
    test data), else put a real URL; `needs param` entries → a real URL in `path` (from the crawl, or
    ask) and `skip: false`; `skip: true` plus a `note` for anything that must not be captured.
+3. Devices: a screen that exists only on desktop or only on mobile gets `device: desktop | mobile`, or
+   a regex in the config's `devices` for a whole area. Set it only from what the user says or the
+   source shows; `auto` (no rule) means both.
+4. `npm run check` must end without errors.
 
 Return: `pages visited · screens: N (new X, static only Y, from unit tests U, needs param Z, not seen W) · session lost? · next: /ui-tour capture`.
 
 ## capture [--target name] [--only id,id]
 1. `npm run capture` (`--only a,b` → `npm run capture -- --grep "^(a|b)$"`).
-   One screenshot per screen × viewport in `T/out/runs/<run>/shots/`. The teardown writes the
+   One screenshot per screen × viewport of its device in `T/out/runs/<run>/shots/`. The teardown writes the
    gallery (`index.html`) and `summary.md` there; `T/out/index.html` opens the latest run.
 2. Read `summary.md`. For each screen with a problem, tell a real issue from noise (e.g. a 401 from
    a tracking script, a console warning logged as error) using its `results/<id>@<viewport>.json`;
@@ -94,7 +102,28 @@ problems: <screen> — <what> (worst first, max 10)
 api: <N> distinct calls (table in summary.md)
 gallery: ui-tour/out/runs/<run>/index.html
 ```
-Offer to open the gallery (`open <path>` on macOS).
+Offer to open the gallery (`open <path>` on macOS). After an edit of `device` or `devices`,
+`npm run gallery` refreshes the filters without a new capture; a device that gained a screen needs one.
+
+## open <id or path> [--viewport name]
+`npm run open -- <id>` (each gallery card has the command to copy) opens a visible browser at that
+screen with the saved session, in the viewport of its device. Session missing or expired → it logs in
+again first. Run it in the background: it ends when the user closes the window. A `local` target needs
+its dev server already running.
+
+## check
+`npm run check`, no browser: invalid config or `screens.json`, screens without a path, routes of the
+source missing from `screens.json`, a screen whose device has no viewport, age of the session, and what
+ended on the login page in the latest run. Explain each error and fix it in the JSON files after a yes.
+No such script → the folder is from an older skill version: `update` first.
+
+## update
+1. `node $SKILL_DIR/scripts/update.cjs --dir $T --dry-run`, show the list, and on a yes run it without
+   `--dry-run`. Overwrites the runtime files only (old ones go to `T/out/backup-<time>/`); config,
+   screens, `.env`, sessions and runs stay.
+2. Run setup step 4 again (`routes.cjs`), then `check`, then offer `discover` for the missing routes.
+
+Return: `updated: <files> · check: <result> · next`.
 
 ## figma [--run <dir>] [--file <figma url>]
 Sends a run to a Figma Design file as images laid out for presenting; it does not rebuild components.

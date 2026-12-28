@@ -7,6 +7,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const tour = require('./lib.cjs');
 
 const T = {
   en: {
@@ -16,7 +17,8 @@ const T = {
     failedOpen: 'failed to open', toLogin: 'redirected to login', leftApp: 'left the app', jsErrors: 'JS errors',
     uncaught: 'uncaught exceptions', failedReq: 'failed requests', menu: 'Global navigation', noShot: 'no screenshot', http: 'HTTP',
     stillLoading: 'still loading', notReady: 'ready selector not visible', noProblems: 'No problems found.',
-    screen: 'Screen', route: 'Route', viewport: 'Viewport', problem: 'Problem', call: 'Call', statuses: 'Statuses', usedBy: 'Screens'
+    screen: 'Screen', route: 'Route', viewport: 'Viewport', problem: 'Problem', call: 'Call', statuses: 'Statuses', usedBy: 'Screens',
+    device: 'Screens for', both: 'Desktop + mobile', desktop: 'Desktop only', mobile: 'Mobile only', prints: 'Screenshots', openLogged: 'Open logged in: copy the command and run it in ui-tour/', copied: 'copied'
   },
   pt: {
     screens: 'telas', viewports: 'viewports', shots: 'prints', withProblems: 'com problemas', ok: 'OK', Screens: 'Telas',
@@ -25,7 +27,8 @@ const T = {
     failedOpen: 'não abriu', toLogin: 'redirecionou para o login', leftApp: 'saiu do app', jsErrors: 'erros de JS',
     uncaught: 'exceções não tratadas', failedReq: 'requisições com falha', menu: 'Navegação global', noShot: 'sem print', http: 'HTTP',
     stillLoading: 'ainda carregando', notReady: 'seletor de pronto não apareceu', noProblems: 'Nenhum problema encontrado.',
-    screen: 'Tela', route: 'Rota', viewport: 'Viewport', problem: 'Problema', call: 'Chamada', statuses: 'Status', usedBy: 'Telas'
+    screen: 'Tela', route: 'Rota', viewport: 'Viewport', problem: 'Problema', call: 'Chamada', statuses: 'Status', usedBy: 'Telas',
+    device: 'Telas de', both: 'Desktop + mobile', desktop: 'Só desktop', mobile: 'Só mobile', prints: 'Prints', openLogged: 'Abrir logado: copie o comando e rode em ui-tour/', copied: 'copiado'
   }
 };
 
@@ -53,9 +56,18 @@ function collect(runDir, extra) {
   const widths = {};
   (extra.viewports || []).forEach(function (v) { widths[v.name] = v.width; });
 
+  // A device set after the capture hides the screenshots of the other one, unless nothing would be left.
+  const kind = {};
+  (extra.viewports || []).forEach(function (v) { kind[v.name] = v; });
+  const deviceFor = function (r) { return (extra.devices || {})[r.id] || r.device || 'both'; };
+  const fits = function (r) { return !kind[r.viewport] || tour.onDevice(deviceFor(r), kind[r.viewport]); };
+  const kept = {};
+  results.forEach(function (r) { if (fits(r)) kept[r.id] = true; });
+
   const byId = {};
   results.forEach(function (r) {
-    const s = byId[r.id] || (byId[r.id] = { id: r.id, name: r.name, path: r.path, pattern: r.pattern, order: r.order, shots: {} });
+    if (kept[r.id] && !fits(r)) return;
+    const s = byId[r.id] || (byId[r.id] = { id: r.id, name: r.name, path: r.path, pattern: r.pattern, order: r.order, device: deviceFor(r), shots: {} });
     s.shots[r.viewport] = r;
   });
   const screens = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.order - b.order; });
@@ -86,7 +98,7 @@ function collect(runDir, extra) {
   });
 
   const first = results[0];
-  const meta = { name: extra.name || '', target: first.target, baseURL: first.baseURL, run: path.basename(runDir), vps: vps, widths: widths };
+  const meta = { name: extra.name || '', target: first.target, baseURL: first.baseURL, run: path.basename(runDir), vps: vps, widths: widths, auth: extra.auth || 'none' };
   const nav = readJson(path.join(runDir, '..', '..', 'navigation.json')) || { edges: [] };
   const leads = {};
   (nav.edges || []).forEach(function (e) { if (byId[e.from] && byId[e.to]) (leads[e.from] = leads[e.from] || []).push(e.to); });
@@ -132,8 +144,14 @@ function html(screens, meta, leads, byId, skipped, t) {
   const skippedHtml = skipped.length ? '<section class="group skipped"><h2>' + esc(t.skipped) + ' <span>' + skipped.length + '</span></h2><ul>' +
     skipped.map(function (s) { return '<li><code>' + esc(s.pattern || s.path || s.id) + '</code> ' + esc(s.note || '') + '</li>'; }).join('') + '</ul></section>' : '';
 
-  const vpButtons = meta.vps.length > 1 ? '<div class="seg" id="vp"><button class="on" data-vp="">' + esc(t.all) + '</button>' +
+  const vpButtons = meta.vps.length > 1 ? '<div class="seg" id="vp" role="group" aria-label="' + esc(t.prints) + '"><span>' + esc(t.prints) + '</span><button class="on" data-vp="">' + esc(t.all) + '</button>' +
     meta.vps.map(function (v) { return '<button data-vp="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div>' : '';
+
+  const nDev = {};
+  screens.forEach(function (s) { nDev[s.device] = (nDev[s.device] || 0) + 1; });
+  const devButtons = Object.keys(nDev).length > 1 ? '<div class="seg" id="dev" role="group" aria-label="' + esc(t.device) + '"><button class="on" data-d="">' + esc(t.all) + '</button>' +
+    ['both', 'desktop', 'mobile'].filter(function (k) { return nDev[k]; }).map(function (k) {
+      return '<button data-d="' + k + '">' + esc(t[k]) + ' (' + nDev[k] + ')</button>'; }).join('') + '</div>' : '';
 
   return '<!doctype html>\n<html lang="' + (t === T.pt ? 'pt-BR' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + esc(meta.name || 'ui-tour') + ' · ' + esc(meta.target) + ' · ' + esc(meta.run) + '</title><style>' + CSS + '</style></head><body>' +
@@ -143,7 +161,7 @@ function html(screens, meta, leads, byId, skipped, t) {
     stat(bad, t.withProblems, bad ? 'bad' : 'ok') + '</div></div>' +
     '<div class="bar"><input id="q" type="search" placeholder="' + esc(t.search) + '">' +
     '<div class="seg" id="lvl"><button class="on" data-l="">' + esc(t.all) + '</button><button data-l="problem">' + esc(t.problems) +
-    ' (' + bad + ')</button><button data-l="ok">' + esc(t.ok) + ' (' + (screens.length - bad) + ')</button></div>' + vpButtons + '</div>' +
+    ' (' + bad + ')</button><button data-l="ok">' + esc(t.ok) + ' (' + (screens.length - bad) + ')</button></div>' + devButtons + vpButtons + '</div>' +
     (meta.menu.length ? '<div class="menu"><span>' + esc(t.menu) + '</span>' + meta.menu.map(function (id) {
       return '<a href="#s-' + esc(id) + '">' + esc(byId[id].title) + '</a>'; }).join('') + '</div>' : '') + '</header>' +
     '<main>' + cards + skippedHtml + '</main>' +
@@ -173,10 +191,11 @@ function card(s, meta, leads, byId, t) {
   if (fails.length) details.push('<h4>' + esc(t.failed) + '</h4><ul>' + fails.slice(0, 15).map(function (e) { return '<li><code>' + esc(e) + '</code></li>'; }).join('') + '</ul>');
   if (s.api.length) details.push('<h4>' + esc(t.api) + '</h4><ul>' + s.api.map(function (a) { return '<li><code>' + esc(a.call) + '</code> <span class="st">' + a.statuses.join(' ') + '</span></li>'; }).join('') + '</ul>');
   const summaryLine = esc(t.api) + ' ' + s.api.length + (errs.length + fails.length ? ' · ' + esc(t.errors) + ' ' + (errs.length + fails.length) : '');
-  return '<article class="card ' + s.level + '" id="s-' + esc(s.id) + '" data-level="' + (s.level === 'ok' ? 'ok' : 'problem') + '" data-text="' +
+  return '<article class="card ' + s.level + '" id="s-' + esc(s.id) + '" data-level="' + (s.level === 'ok' ? 'ok' : 'problem') + '" data-device="' + s.device + '" data-vps="' + esc(Object.keys(s.shots).join('|')) + '" data-text="' +
     esc((s.title + ' ' + s.id + ' ' + s.path + ' ' + s.pattern).toLowerCase()) + '"><div class="shots">' + shots + '</div><div class="body">' +
-    '<h3><span class="dot ' + s.level + '"></span>' + esc(s.title) + '</h3><div class="route"><code>' + esc(s.pattern || s.path) + '</code>' +
+    '<h3><span class="dot ' + s.level + '"></span>' + esc(s.title) + (s.device !== 'both' ? '<span class="dev">' + esc(t[s.device]) + '</span>' : '') + '</h3><div class="route"><code>' + esc(s.pattern || s.path) + '</code>' +
     '<a href="' + esc(meta.baseURL + s.path) + '" target="_blank" rel="noopener">' + esc(t.open) + ' ↗</a></div>' +
+    (meta.auth !== 'none' ? '<button class="cmd" title="' + esc(t.openLogged) + '" data-done="' + esc(t.copied) + '">npm run open -- ' + esc(s.id) + '</button>' : '') +
     (badges ? '<div class="badges">' + badges + '</div>' : '') +
     (to ? '<div class="leads"><span>' + esc(t.leadsTo) + '</span>' + to + '</div>' : '') +
     (details.length ? '<details><summary>' + summaryLine + '</summary>' + details.join('') + '</details>' : '') + '</div></article>';
@@ -262,6 +281,8 @@ const CSS = [
   '.stat b{display:block;font-size:20px}.stat span{color:var(--muted);font-size:12px}.stat.bad b{color:var(--bad)}.stat.ok b{color:var(--ok)}',
   '.bar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.bar input{flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}',
   '.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}.seg button{border:0;background:none;padding:8px 12px;font:inherit;color:var(--muted);cursor:pointer}',
+  '.seg span{padding:8px 4px 8px 12px;color:var(--muted);font-size:12px;align-self:center}.dev{font-size:11px;font-weight:500;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 8px}',
+  '.cmd{align-self:flex-start;max-width:100%;font:12px ui-monospace,Menlo,monospace;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:copy;text-align:left;overflow-wrap:anywhere}.cmd:hover{color:var(--accent)}',
   '.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--accent);color:#fff}',
   'main{padding:8px 28px 60px}.group h2{font-size:15px;margin:26px 0 12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}',
   '.group h2 span{font-weight:400;margin-left:4px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}',
@@ -287,15 +308,17 @@ const CSS = [
 ].join('');
 
 const JS = [
-  'var q=document.getElementById("q"),lvl="",vp="";',
+  'var q=document.getElementById("q"),lvl="",vp="",dev="";',
   'function apply(){var t=q.value.trim().toLowerCase();document.querySelectorAll(".card").forEach(function(c){',
-  'var ok=(!t||c.dataset.text.indexOf(t)>=0)&&(!lvl||c.dataset.level===lvl);c.hidden=!ok;});',
+  'var ok=(!t||c.dataset.text.indexOf(t)>=0)&&(!lvl||c.dataset.level===lvl)&&(!dev||c.dataset.device===dev)&&(!vp||c.dataset.vps.split("|").indexOf(vp)>=0);c.hidden=!ok;});',
   'document.querySelectorAll(".shot").forEach(function(s){s.hidden=!!vp&&s.dataset.vp!==vp;});',
   'document.querySelectorAll("[data-group]").forEach(function(g){g.hidden=!g.querySelector(".card:not([hidden])");});}',
   'q.addEventListener("input",apply);',
   'function seg(id,attr,set){var el=document.getElementById(id);if(!el)return;el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;',
   'el.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});set(b.dataset[attr]);apply();});}',
-  'seg("lvl","l",function(v){lvl=v;});seg("vp","vp",function(v){vp=v;});',
+  'seg("lvl","l",function(v){lvl=v;});seg("vp","vp",function(v){vp=v;});seg("dev","d",function(v){dev=v;});',
+  'document.addEventListener("click",function(e){var b=e.target.closest(".cmd");if(!b||b.dataset.busy)return;var s=b.textContent,ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();',
+  'var ok=document.execCommand("copy");ta.remove();if(!ok)return;b.dataset.busy=1;b.textContent=b.dataset.done;setTimeout(function(){b.textContent=s;delete b.dataset.busy;},1200);});',
   'var lb=document.getElementById("lb"),img=lb.querySelector("img"),cap=lb.querySelector("figcaption"),list=[],i=0;',
   'function show(n){i=(n+list.length)%list.length;img.src=list[i].getAttribute("href");cap.textContent=list[i].dataset.cap+"  ("+(i+1)+"/"+list.length+")";lb.querySelector("figure").scrollTop=0;}',
   'document.addEventListener("click",function(e){var a=e.target.closest(".shot");if(!a)return;e.preventDefault();',
@@ -319,6 +342,6 @@ if (require.main === module) {
   const cfg = readJson(path.join(__dirname, 'ui-tour.config.json')) || {};
   const scr = readJson(path.join(__dirname, 'screens.json'));
   const list = Array.isArray(scr) ? scr : (scr && scr.screens) || [];
-  const file = build(path.resolve(dir), { name: cfg.name, lang: cfg.lang, viewports: cfg.viewports, skipped: list.filter(function (s) { return s.skip || !s.path; }) });
+  const file = build(path.resolve(dir), { name: cfg.name, lang: cfg.lang, viewports: cfg.viewports, devices: tour.deviceMap(list, cfg), auth: (cfg.auth || {}).mode, skipped: list.filter(function (s) { return s.skip || !s.path; }) });
   console.log(file ? 'gallery: ' + file : 'gallery.cjs: no results in ' + dir);
 }
